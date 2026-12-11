@@ -298,7 +298,7 @@ table.prog td{padding:6px 4px}table.prog input{width:100%!important}table.prog .
 .hC-hello{color:var(--silver);margin-top:26px;font-size:15px}
 .hC-today{margin-top:10px;font-family:var(--fh);font-size:21px;color:var(--silver-hi)}.hC-tag{font-size:11px;letter-spacing:.2em;background:var(--redgrad);color:#fff;padding:4px 10px;border-radius:20px;margin-right:10px;vertical-align:3px}
 .hC-cta{padding:12px 26px;font-size:15px;border-radius:12px}
-.hC-tiles{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,200px));gap:14px;margin-top:40px;width:100%;justify-content:center}
+.hC-tiles{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,190px));gap:14px;margin-top:40px;width:100%;justify-content:center}
 .hC-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(28,30,34,.9),rgba(18,19,22,.9));color:var(--mut);cursor:pointer;text-align:left;transition:.15s}
 .hC-tile:hover{border-color:rgba(224,24,45,.5);transform:translateY(-2px);box-shadow:0 10px 26px rgba(224,24,45,.15)}
 .hC-tile svg{width:26px;height:26px;fill:none;stroke:var(--red2);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
@@ -307,7 +307,7 @@ table.prog td{padding:6px 4px}table.prog input{width:100%!important}table.prog .
 @media (max-width:760px){
   .hweek{gap:4px}.hd{padding:7px 0;font-size:10px}
   .hC{min-height:calc(100vh - 170px)}.hC-title{font-size:54px}.hC-sub{font-size:12px;letter-spacing:.5em}.hC-today{font-size:17px;padding:0 10px}
-  .hC-tiles{grid-template-columns:1fr 1fr;padding:0 4px;margin-top:28px}.hC-tile{padding:14px}
+  .hC-tiles{grid-template-columns:1fr 1fr;padding:0 4px;margin-top:28px}.hC-tile:last-child:nth-child(odd){grid-column:1/-1}.hC-tile{padding:14px}
 }
 /* Biblioteca */
 .libimg{width:96px;height:72px;object-fit:cover;border-radius:8px;flex:none;background:#fff}
@@ -354,6 +354,57 @@ table.nut td{padding:6px 8px}table.nut tr.ng td{background:#101114;color:var(--s
 .rk-more b{font-family:var(--fh);font-size:30px;color:var(--silver-hi)}.rk-more .btn{margin-top:auto}.rk-more:hover{border-color:var(--red)}
 .rk-dist{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.rk-dist b{color:var(--silver-hi);margin-left:2px}
 @media (max-width:1400px){.rk-grid.six{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:760px){.rk-grid.six{grid-template-columns:1fr}}
+/* Aparência */
+body.bg-flat{background:var(--bg)}
+body.bg-lines{background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 2px,transparent 2px 14px),radial-gradient(1000px 500px at 85% -10%,rgba(224,24,45,.07),transparent 60%),var(--bg)}
+body.light.bg-lines{background:repeating-linear-gradient(135deg,rgba(0,0,0,.035) 0 2px,transparent 2px 14px),var(--bg)}
+.app,.main{height:calc(100vh / var(--zoom,1))}
+body.dense .view{padding:14px 18px 40px}body.dense .card{padding:12px 14px}body.dense .grid{gap:12px}body.dense .card h3{margin-bottom:8px}body.dense .nav{padding:8px 12px}
+body.nofx *,body.nofx *::before,body.nofx *::after{animation:none!important;transition:none!important;text-shadow:none!important}body.nofx .btn,body.nofx .form,body.nofx .badge{box-shadow:none!important}
+body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.lk-sw{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.lk-c{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:24px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;color:var(--txt);font-size:13px}
+.lk-c i{width:22px;height:22px;border-radius:50%;background:var(--sw);box-shadow:0 0 0 2px rgba(0,0,0,.3) inset}.lk-c.on{border-color:var(--silver);box-shadow:0 0 0 2px var(--silver) inset}
+.lk-custom input{position:absolute;opacity:0;width:0;height:0}.lk-custom{position:relative}.lk-custom i{background:conic-gradient(#e0182d,#f26b1d,#e8a317,#22b45a,#17a9d6,#2f6cf6,#8b5cf6,#e6408f,#e0182d)}
+.lk-row{display:flex;flex-wrap:wrap;gap:8px}input[type=range],input[type=checkbox]{accent-color:var(--red)}
+.lk-opt{flex:1 1 110px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;color:var(--txt);display:flex;flex-direction:column;gap:2px}
+.lk-opt b{font-family:var(--fh);font-size:14px}.lk-opt span{font-size:11.5px;color:var(--mut)}.lk-opt.on{border-color:var(--red);background:linear-gradient(180deg,rgba(224,24,45,.16),rgba(224,24,45,.04))}
+.lk-prev .brand svg{width:40px;height:40px}
+/* Notificação de troféu */
+#tpop{position:fixed;top:18px;left:50%;transform:translate(-50%,-140%);z-index:9999;transition:transform .45s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+#tpop.show{transform:translate(-50%,0);pointer-events:auto}
+.tp-in{display:flex;gap:14px;align-items:center;min-width:320px;max-width:min(92vw,460px);padding:12px 18px 12px 12px;border-radius:16px;cursor:pointer;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 22%,#141518),#111215 70%);border:1px solid color-mix(in srgb,var(--tc) 60%,transparent);box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 30px color-mix(in srgb,var(--tc) 35%,transparent)}
+.tp-ic{position:relative;width:52px;height:52px;flex:none;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--tc) 45%,transparent),transparent 70%)}
+.tp-cup{width:34px;height:34px;fill:none;stroke:var(--tc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px var(--tc));animation:tpb .9s ease-out}
+.tp-ic i{position:absolute;width:5px;height:5px;border-radius:50%;background:var(--tc);opacity:0;animation:tps 1.1s ease-out .15s}
+.tp-ic i:nth-child(2){left:6px;top:8px}.tp-ic i:nth-child(3){right:6px;top:4px;animation-delay:.3s}.tp-ic i:nth-child(4){right:10px;bottom:6px;animation-delay:.45s}
+@keyframes tpb{0%{transform:scale(.3) rotate(-25deg)}55%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1)}}
+@keyframes tps{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.4) translateY(-10px)}}
+.tp-k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc)}.tp-n{font-family:var(--fh);font-size:17px;color:var(--silver-hi);margin:2px 0}.tp-d{font-size:12px;color:var(--mut)}
+/* Sala de troféus */
+.tro-hero{display:grid;grid-template-columns:auto 1.4fr 1fr;gap:26px;align-items:center;padding:22px 26px;border-radius:18px;border:1px solid var(--line);
+ background:radial-gradient(600px 220px at 10% 0%,rgba(243,198,75,.13),transparent 70%),radial-gradient(500px 240px at 100% 100%,rgba(224,24,45,.12),transparent 70%),linear-gradient(180deg,#17181c,#121316)}
+.tro-ring{position:relative;width:150px;height:150px}.tro-ring svg{width:150px;height:150px}.tro-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tro-ring b{font-family:var(--fh);font-size:40px;color:var(--silver-hi);line-height:1}.tro-ring span{font-size:12px;color:var(--mut)}
+.tro-ht{font-family:var(--fh);font-size:26px;font-weight:700;color:var(--silver-hi);margin:4px 0 10px}
+.tro-tiers{display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:14px}.tro-tiers span{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:6px}.tro-tiers i{width:10px;height:10px;border-radius:3px;background:var(--tc);box-shadow:0 0 8px var(--tc)}.tro-tiers b{color:var(--silver-hi)}
+.lvl{display:flex;gap:14px;align-items:center}.lvl-b{width:52px;height:52px;flex:none;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--redgrad)}
+.lvl-b span{font-family:var(--fh);font-size:20px;font-weight:700;color:#fff}.lvl-t{font-family:var(--fh);font-size:18px;color:var(--silver-hi)}
+.tro-near{margin:8px 0}.tro-near span{font-size:12.5px;color:var(--silver)}.tro-near .nbar{margin-top:4px}.tro-rec{display:flex;gap:6px;margin-top:6px}
+.tro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tro{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:14px;border:1px solid var(--line);background:#121316;position:relative;overflow:hidden}
+.tro .medal{flex:none;opacity:.55;filter:grayscale(.6)}.tro.got .medal{opacity:1;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--tc) 45%,transparent))}
+.tro.got{border-color:color-mix(in srgb,var(--tc) 45%,var(--line));background:radial-gradient(260px 120px at 0% 0%,color-mix(in srgb,var(--tc) 14%,transparent),transparent 70%),#131417}
+.tro.got.t4{background:radial-gradient(260px 120px at 0% 0%,rgba(255,90,210,.16),transparent 70%),radial-gradient(260px 120px at 100% 100%,rgba(122,43,214,.16),transparent 70%),#131417}
+.tro-b{flex:1;min-width:0}.tro-k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tc)}.tro:not(.got) .tro-k{color:var(--mut)}
+.tro-n{font-family:var(--fh);font-size:15.5px;color:var(--silver-hi);margin:3px 0}.tro:not(.got) .tro-n{color:var(--silver)}.tro-d{font-size:12.5px;color:var(--mut);line-height:1.4}
+.tro-dt{font-size:11.5px;color:var(--tc);margin-top:8px}.tro-p{font-size:11px;color:var(--mut);margin-top:3px;text-align:right}
+.chal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.chal.col{grid-template-columns:1fr;gap:8px}.chal.col .ch{padding:9px 12px}.ch{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#121316}.ch.ok{border-color:rgba(34,165,89,.55);background:linear-gradient(180deg,rgba(34,165,89,.1),transparent)}
+.ch-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.ch-h b{font-size:13.5px;color:var(--silver-hi);font-weight:600}.ch-ck{width:20px;height:20px;border-radius:6px;border:1px solid var(--line2);display:grid;place-items:center;font-size:12px;color:#fff;flex:none}.ch.ok .ch-ck{background:#22a559;border-color:#22a559}
+.pgoal{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pgoal h4{margin:0 0 6px;font-family:var(--fh);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver-lo)}
+@media (max-width:1100px){.tro-hero{grid-template-columns:auto 1fr}.tro-hside{grid-column:1/-1}}
+@media (max-width:760px){.tro-hero{grid-template-columns:1fr;justify-items:start;padding:16px}.tro-ring,.tro-ring svg{width:120px;height:120px}.tro-ring b{font-size:32px}.chal{grid-template-columns:1fr}.pgoal{grid-template-columns:1fr}.tro-grid{grid-template-columns:1fr}#tpop{top:10px}.tp-in{min-width:0}}
 /* Chart */
 .chart svg{display:block}
 .chart [data-c]{width:100%;overflow:hidden}
@@ -593,7 +644,7 @@ function setStatus(){const el=$('#saved');if(!el)return;const cs=CLOUD.state;
   el.classList.toggle('warn',warn);el.textContent=t;el.title=CLOUD.err||'';
   const f=$('#sideFoot');if(f)f.innerHTML=IS_PC?`Dados salvos no PC (AppData › Roaming › Meus Programas)${clReady()?' e na nuvem':''}.<br>Backup automático todo dia.`:`Dados salvos neste aparelho e na nuvem.`}
 function cacheLocal(dirty){try{localStorage.setItem(LS,JSON.stringify(S));if(dirty)localStorage.setItem(LS+'.dirty','1');else localStorage.removeItem(LS+'.dirty')}catch(e){}}
-function save(){S.savedAt=Date.now();delete S._seedOnly;cacheLocal(true);if(IS_PC){NET.pending=true;clearTimeout(NET.timer);NET.timer=setTimeout(push,350)}cloudMark();setStatus()}
+function save(){if(typeof troSched==='function'&&!troBusy)troSched();S.savedAt=Date.now();delete S._seedOnly;cacheLocal(true);if(IS_PC){NET.pending=true;clearTimeout(NET.timer);NET.timer=setTimeout(push,350)}cloudMark();setStatus()}
 async function push(){try{const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(S)});if(!r.ok)throw 0;NET.ok=true;NET.pending=false;cacheLocal(false)}catch(e){NET.ok=false}setStatus()}
 async function pull(){const r=await fetch('/api/data',{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('http '+r.status);return r.json()}
 const EXTRA_PROGRAMS=[
@@ -641,6 +692,10 @@ function normalize(){const d=seed();let mig=false;for(const k of Object.keys(d))
     [['Supino reto com barra',100,1],['Agachamento no Smith',140,5],['Agachamento livre com barra',160,1],['Levantamento terra',180,1],['Desenvolvimento militar com barra',60,5],['Puxada frente',90,10]].forEach(([n,t,r])=>{const id=bn(n);if(id&&!S.goalsLift.some(g=>g.exId===id))S.goalsLift.push({id:uid(),exId:id,target:t,reps:r})});
     S.goalsV2=true;mig=true}
   {const dd=(arr,key)=>{const seen=new Set();return arr.filter(g=>{const k=key(g);if(seen.has(k))return false;seen.add(k);return true})};const n1=S.goals.length,n2=(S.goalsLift||[]).length;S.goals=dd(S.goals,g=>g.exId+'|'+g.target);if(S.goalsLift)S.goalsLift=dd(S.goalsLift,g=>g.exId+'|'+g.target+'|'+g.reps);if(S.goals.length!==n1||(S.goalsLift||[]).length!==n2)mig=true}
+  if(!S.goalsFix3){(S.goals||[]).forEach(g=>{g.base=''});const bn=n=>(S.exercises.find(e=>e.name===n)||{}).id;S.goalsLift=S.goalsLift||[];
+    [['Leg press 45°',350],['Remada curvada com barra',120],['Supino inclinado com halteres',36],['Levantamento terra sumô',180]].forEach(([n,t])=>{const id=bn(n);if(id&&!S.goals.some(g=>g.exId===id))S.goals.push({id:uid(),exId:id,target:t,base:''})});
+    [['Supino reto com barra',90,5],['Leg press 45°',300,10],['Remada curvada com barra',95,6],['Supino inclinado com halteres',30,8],['Barra fixa',0,0]].forEach(([n,t,r])=>{const id=bn(n);if(id&&t&&!S.goalsLift.some(g=>g.exId===id&&+g.reps===r))S.goalsLift.push({id:uid(),exId:id,target:t,reps:r})});
+    S.goalsFix3=true;mig=true}
   if(!S.exV2){EXTRA_EX.forEach(([n,g,eq,mm])=>{if(!S.exercises.some(e=>e.name===n))S.exercises.push({id:uid(),name:n,group:g,equip:eq,notes:'',muscles:parseM(mm)})});S.exV2=true;mig=true}
   if(!S.foods){S.foods=FOODS.map(f=>({id:uid(),...f}));mig=true}
   if(!S.dietV3){
@@ -992,20 +1047,24 @@ const ICONS={
  exercicios:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
  programas:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
  perfil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ trofeus:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3M12 14v4M8 21h8M9.5 18h5"/>',
+ config:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2.5h6"/>',
  inicio:'<path d="M12 3l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12h6M9.5 10v4M14.5 10v4"/>',
  mais:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'};
-const TABS=[['painel','Painel','Visão geral do dia'],['treinos','Treinos','Calendário de presença e registro das sessões'],['dieta','Dieta','Metas, refeições do dia e plano alimentar'],['graficos','Gráficos','Evolução de força, frequência, corpo e dieta'],['ranking','Ranking','Transformações em todos os exercícios'],['exercicios','Exercícios','Catálogo de exercícios — atribua cada um a um dia'],['programas','Programas','Edite os dias, exercícios, séries e cargas'],['perfil','Perfil','Informações pessoais, medidas e evolução']];
+const TABS=[['painel','Painel','Visão geral do dia'],['treinos','Treinos','Calendário de presença e registro das sessões'],['dieta','Dieta','Metas, refeições do dia e plano alimentar'],['graficos','Gráficos','Evolução de força, frequência, corpo e dieta'],['ranking','Ranking','Transformações em todos os exercícios'],['exercicios','Exercícios','Catálogo de exercícios — atribua cada um a um dia'],['programas','Programas','Edite os dias, exercícios, séries e cargas'],['trofeus','Troféus','Conquistas, nível do atleta e desafios da semana'],['perfil','Perfil','Informações pessoais, medidas e evolução'],['config','Configurações','Aparência, cores, sons e preferências']];
 TABS.unshift(['inicio','Início','Shape Inexplicável']);
 if(IS_WEB)TABS.splice(4,0,['timer','Timer','Cronômetro de descanso e intervalos']);
-const UI={exMode:'meu',libLimit:36,libEq:'',libOpen:null,offSel:null,presetEdit:null,pendingRender:false,foodCat:'',foodQ:'',mb:null,dietMonth:today().slice(0,7),planEdit:null,progTable:null,exMuscle:'',exSel:null,mm:{p:[],s:[]},tab:'inicio',calMonth:today().slice(0,7),dietDate:today(),measField:'peso',exGroup:'',exSearch:'',chartEx:null,progId:null};
+const UI={troCat:'',troShow:'all',exMode:'meu',libLimit:36,libEq:'',libOpen:null,offSel:null,presetEdit:null,pendingRender:false,foodCat:'',foodQ:'',mb:null,dietMonth:today().slice(0,7),planEdit:null,progTable:null,exMuscle:'',exSel:null,mm:{p:[],s:[]},tab:'inicio',calMonth:today().slice(0,7),dietDate:today(),measField:'peso',exGroup:'',exSearch:'',chartEx:null,progId:null};
 function go(t){UI.tab=t;render();$('#view').scrollTop=0;window.scrollTo(0,0)}
 function render(){
+  {const k=JSON.stringify(look());if(k!==render._lk){render._lk=k;applyLook()}}
   $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="nav ${UI.tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
   const t=TABS.find(x=>x[0]===UI.tab);$('#ttl').textContent=t[1];$('#sub').textContent=t[2];
   CH={};$('#view').innerHTML=VIEWS[UI.tab]();drawCharts();updTimer();
   const BN=[['inicio','Início'],['treinos','Treino'],['dieta','Dieta'],...(IS_WEB?[['timer','Timer']]:[['graficos','Gráficos']]),['mais','Mais']];
   const inMore=!BN.some(b=>b[0]===UI.tab);
+  if(!render._t){render._t=1;troSched()}
   $('#bnav').innerHTML=BN.map(([k,n])=>`<button class="${UI.tab===k||(k==='mais'&&inMore)?'on':''}" onclick="${k==='mais'?'A.moreMenu()':`go('${k}')`}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
 }
 function drawCharts(){document.querySelectorAll('[data-c]').forEach(el=>{const c=CH[el.dataset.c];if(!c)return;const W=Math.max(240,Math.floor(el.clientWidth));el.innerHTML=c.t==='line'?drawLine(c.series,c.o,W):drawBar(c.labels,c.vals,c.o,W)})}
@@ -1047,9 +1106,11 @@ function vPainel(){
      <div class="row" style="margin-bottom:4px"><span class="badge">${esc(tp.name)}</span><span class="sp"></span>${adhButtons(t)}</div>
      ${bar('Calorias',dt.kcal,tg.kcal,'kcal')}${bar('Proteína',dt.p,tg.p,'g')}${bar('Carboidrato',dt.c,tg.c,'g')}${bar('Gordura',dt.g,tg.g,'g')}
    </div>
-   <div class="card"><h3>Metas de força</h3>
-     ${S.goals.length?S.goals.map(gl=>{const cur=Math.max(bestE1rm(gl.exId),+gl.base||0);return `${bar(esc(exName(gl.exId))+(cur&&!bestE1rm(gl.exId)?' <span class="small">(estimativa)</span>':''),Math.round(cur),+gl.target,'kg')}`}).join(''):'<div class="empty">Defina metas em Perfil.</div>'}
-     <p class="mut small" style="margin:8px 0 0">1RM estimado pelos treinos registrados (fórmula de Epley).</p>
+   <div class="card"><h3>Nível e desafios <span class="r"><button class="btn sm ghost" onclick="go('trofeus')">Troféus</button></span></h3>${lvlHTML()}<div style="margin-top:14px">${chalHTML(true)}</div></div>
+   <div class="card span3"><h3>Metas de força <span class="r"><button class="btn sm ghost" onclick="go('perfil')">Editar</button></span></h3>
+     <div class="pgoal"><div><h4>1RM estimado</h4>${S.goals.length?S.goals.map(gl=>bar(esc(exName(gl.exId)),Math.round(bestE1rm(gl.exId)),+gl.target,'kg')).join(''):'<div class="empty">Defina metas em Perfil.</div>'}</div>
+      <div><h4>Peso levantado</h4>${(S.goalsLift||[]).length?S.goalsLift.map(g=>{const b=bestLift(g.exId,+g.reps||1);return bar(esc(exName(g.exId))+` <span class="mut small">× ${g.reps||1}</span>`,b.w,+g.target,'kg')}).join(''):'<div class="empty">Defina metas em Perfil.</div>'}</div></div>
+     <p class="mut small" style="margin:8px 0 0">1RM estimado pela fórmula de Epley; peso levantado é a maior carga real com pelo menos as repetições da meta.</p>
    </div>
   </div>`;
 }
@@ -1178,6 +1239,9 @@ function sessionHTML(){
      <div class="row" style="margin-top:8px"><button class="btn sm ghost" onclick="A.addSet(${ei})">+ Série</button><button class="btn sm ghost" onclick="A.delSet(${ei})">− Série</button></div>
    </div></div></div>`}).join('')}
    <div class="row" style="margin:6px 0 12px"><select id="addExSel" style="flex:1">${exOptions()}</select><button class="btn ghost" onclick="A.sessAddEx()">+ Exercício</button></div>
+   <div class="row" style="gap:10px;margin:10px 0 8px;align-items:center;flex-wrap:wrap"><label class="f" style="flex:0 0 auto">Duração (min)<input type="number" min="0" max="300" style="width:110px" value="${D.dur||''}" placeholder="${D.start?Math.max(1,Math.round((Date.now()-D.start)/60000))+' até agora':estDur(D)+' estim.'}" onchange="S.draft.dur=+this.value||'';S.draft.durSet=!!S.draft.dur;save()"></label>
+     <label class="f" style="flex:0 0 auto">Início<input type="time" style="width:120px" value="${D.t0!=null?String(D.t0).padStart(2,'0')+':00':''}" onchange="S.draft.t0=this.value?+this.value.split(':')[0]:null;save()"></label>
+     <span class="mut small" style="flex:1 1 200px">${D.start?'⏱ Cronometrando desde a primeira série marcada: a duração é salva junto com o treino.':'A duração conta para os troféus de tempo. Ela começa a contar sozinha quando você marca a primeira série de hoje.'}</span></div>
    <textarea placeholder="Observações do treino (como se sentiu, dores, recordes...)" onchange="A.sessNotes(this.value)">${esc(D.notes||'')}</textarea>
    <div class="row end" style="margin-top:12px"><button class="btn ghost" onclick="A.pdfSession()">Exportar PDF</button><span class="sp"></span><button class="btn ghost" onclick="A.sessReset()">Recomeçar do programa</button><button class="btn red" onclick="A.sessSave()">Salvar treino</button></div>`;
 }
@@ -1447,7 +1511,7 @@ function dietDoc(date){
 const T={phases:[],i:0,end:0,rem:0,run:false,name:'',rounds:1,finished:false,lastSec:-1};
 let AC=null,WL=null;
 function ensureAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
-function beep(f,d){if(S.settings.sound===false||!AC)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.4,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d+.02)}catch(e){}}
+function beep(f,d){if(S.settings.sound===false||!AC)return;tone(f,d)}
 function vib(p){try{if(S.settings.vibrate!==false&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 async function wakeOn(){try{if('wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){}}
 function wakeOff(){try{if(WL)WL.release()}catch(e){}WL=null}
@@ -1531,7 +1595,7 @@ function homeData(){
   const ms=measSorted(),lm=ms[ms.length-1],fm=ms[0];
   const every=+S.settings.measEvery||7;const since=lm?Math.floor((parseD(t)-parseD(lm.date))/864e5):null;
   const b=blockWeek(t);const prs=prEvents().filter(e=>e.date>=addDays(t,-7));
-  const goals=S.goals.map(g=>({name:exName(g.exId),cur:Math.max(bestE1rm(g.exId),+g.base||0),target:+g.target}));
+  const goals=S.goals.map(g=>({name:exName(g.exId),cur:bestE1rm(g.exId),target:+g.target}));
   const line=HOME_LINES[(d.getDate()+d.getMonth())%HOME_LINES.length];
   const dateTxt=`${WD_LONG[d.getDay()].toLowerCase()}, ${d.getDate()} de ${MONTHS[d.getMonth()].toLowerCase()}`;
   return{t,greet,name:S.profile.nome||'',day,nxt,nxtDate,wk,planned,done,dietOk,dietDays:dietW.length,dt,dp,tg,lm,fm,since,every,b,prs,goals,line,dateTxt};
@@ -1550,7 +1614,7 @@ const measTxt=H=>!H.lm?'Nenhuma medição':H.since>=H.every?`Hora de medir (há 
 
 /* ---- Opção C: Capa ---- */
 function homeC(){const H=homeData(),T=trainTxt(H),kd=kgDelta(H);const best=H.goals[0];
-  const tiles=[['treinos','Treinos',`${fmtHalf(H.done)} de ${H.planned||4} na semana`],['dieta','Dieta',`${fmtN(Math.round(H.dt.kcal))} / ${fmtN(H.tg.kcal)} kcal hoje`],['graficos','Progresso',(()=>{const R=rankAll();return R.overall>=0?`Forma: ${FORMS[R.overall].n}`:null})()||(best&&best.cur?`${esc(best.name.split(' ')[0])} ${fmtN(Math.round(best.cur))} / ${fmtN(best.target)} kg`:'Gráficos e recordes')],['perfil','Corpo',H.lm?`${fmtN(H.lm.peso,1)} kg${kd!=null?` (${kd>0?'+':''}${fmtN(kd,1)})`:''}`:'Medidas']];
+  const tiles=[['treinos','Treinos',`${fmtHalf(H.done)} de ${H.planned||4} na semana`],['dieta','Dieta',`${fmtN(Math.round(H.dt.kcal))} / ${fmtN(H.tg.kcal)} kcal hoje`],['graficos','Progresso',(()=>{const R=rankAll();return R.overall>=0?`Forma: ${FORMS[R.overall].n}`:null})()||(best&&best.cur?`${esc(best.name.split(' ')[0])} ${fmtN(Math.round(best.cur))} / ${fmtN(best.target)} kg`:'Gráficos e recordes')],['trofeus','Troféus',(()=>{if(!TRO)troCompute();const g=Object.keys(TRO.earned).length;return `${g} de ${TROPHIES.length} · nível ${TRO.L.lvl}`})()],['perfil','Corpo',H.lm?`${fmtN(H.lm.peso,1)} kg${kd!=null?` (${kd>0?'+':''}${fmtN(kd,1)})`:''}`:'Medidas']];
   return `${HOME_DEFS}<div class="hC"><div class="hC-bg"></div>
    <div class="hC-cover">
      <div class="hC-logo">${SHIELD(108)}</div>
@@ -1774,6 +1838,308 @@ function rankTableHTML(bw){return `<p class="mut small" style="margin-top:10px">
   ${FORMS.map((f,i)=>`<tr><td>${formBadge(i)}</td>${RANK_LIFTS.map(L=>`<td class="num">${L.type==='reps'?L.t[i]+' reps':`${fmtN(L.t[i],2)}×${bw?`<div class="mut small">${fmtN(Math.round(L.t[i]*bw/2.5)*2.5)} kg</div>`:''}`}</td>`).join('')}</tr>`).join('')}</table>
   <p class="mut small">Classe C da sua tabela = Super Saiyajin · Classe B = Super Saiyajin 2 · Classe A = Super Saiyajin 3.</p>`}
 
+/* ============ Aparência (Configurações) ============ */
+const LOOK_DEF={acc:'#e0182d',mode:'dark',metal:'silver',bg:'gradient',size:1,dense:false,fx:true,vol:.7,snd:'classico',tsnd:true};
+const ACCENTS=[['Vermelho','#e0182d'],['Vinho','#a3122e'],['Laranja','#f26b1d'],['Âmbar','#e8a317'],['Verde','#22b45a'],['Esmeralda','#10a88a'],['Ciano','#17a9d6'],['Azul','#2f6cf6'],['Roxo','#8b5cf6'],['Rosa','#e6408f']];
+const look=()=>Object.assign({},LOOK_DEF,(S&&S.settings&&S.settings.look)||{});
+const LK={active:false,acc:null,mode:'dark',metal:'silver',cache:new Map()};
+function hex2rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}
+function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h=0,s=0;const l=(mx+mn)/2;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;if(!s){const v=Math.round(l*255);return[v,v,v]}const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;const f=t=>{t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};return[f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(Math.max(0,Math.min(1,v))*255))}
+const toHex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join('');
+function lookMap(r,g,b,a){
+  let [h,s,l]=rgb2hsl(r,g,b);
+  if(r===255&&g===255&&b===255&&a==null)return null;
+  const red=s>.3&&(h>=330||h<=14)&&l>.14&&l<.93;
+  if(red){if(LK.acc){const A=LK.acc;h=A[0];s=Math.max(.25,Math.min(1,s*(A[1]/.81)));l=Math.max(.08,Math.min(.95,l+(A[2]-.486)*.7))}}
+  else if(s<.24){
+    if(LK.metal!=='silver'&&l>.45){if(LK.metal==='gold'){h=42;s=Math.min(.62,.2+(l-.45)*1.2);l=l*.93}else{l=.42+(l-.45)*.62;s*=.5}}
+    if(LK.mode==='light'){if(r===255&&g===255&&b===255&&a!=null)return[0,0,0,a*.55];if(r===0&&g===0&&b===0&&a!=null)return[0,0,0,a*.3];l=l<.14?Math.min(.995,.93+(l-.045)*.75):1-l;l=Math.max(.06,Math.min(.995,l))}
+    else if(LK.mode==='amoled'&&l<.26){l=l*.38}
+  }else return null;
+  const o=hsl2rgb(h,s,l);return a!=null?[...o,a]:o}
+function recolor(t){if(!LK.active||typeof t!=='string'||(t.indexOf('#')<0&&t.indexOf('rgb')<0))return t;
+  return t.replace(/(--f?c:\s*)?(&)?#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)/g,(m,pre,amp,hx,R,G,B,Al)=>{
+    if(pre||amp)return m;const k=m.toLowerCase();if(LK.cache.has(k))return LK.cache.get(k);let out=m;
+    if(hx){const c=lookMap(...hex2rgb(hx));if(c)out=toHex(c)}else{const c=lookMap(+R,+G,+B,Al!=null?+Al:null);if(c)out=c.length===4?`rgba(${c[0]},${c[1]},${c[2]},${+c[3].toFixed(3)})`:`rgb(${c[0]},${c[1]},${c[2]})`}
+    LK.cache.set(k,out);return out})}
+(function(){const P=Element.prototype,d=Object.getOwnPropertyDescriptor(P,'innerHTML');Object.defineProperty(P,'innerHTML',{get(){return d.get.call(this)},set(v){d.set.call(this,LK.active?recolor(v):v)},configurable:true});
+  const ia=P.insertAdjacentHTML;P.insertAdjacentHTML=function(p,h){return ia.call(this,p,LK.active?recolor(h):h)}})();
+let STYLE0=null;
+function applyLook(){const L=look();const def=L.acc.toLowerCase()==='#e0182d';const A=def?null:rgb2hsl(...hex2rgb(L.acc));
+  LK.acc=A;LK.mode=L.mode;LK.metal=L.metal;LK.cache=new Map();LK.active=!!A||L.mode!=='dark'||L.metal!=='silver';
+  const sts=[...document.querySelectorAll('style')].filter(x=>x.id!=='lkfix');if(!STYLE0)STYLE0=sts.map(s=>s.textContent);sts.forEach((s,i)=>{if(STYLE0[i]!=null)s.textContent=LK.active?recolor(STYLE0[i]):STYLE0[i]});
+  const b=document.body.classList;['bg-flat','bg-lines','dense','nofx','light','amoled'].forEach(c=>b.remove(c));if(L.bg!=='gradient')b.add('bg-'+L.bg);if(L.dense)b.add('dense');if(!L.fx)b.add('nofx');if(L.mode!=='dark')b.add(L.mode);
+  document.documentElement.style.setProperty('--zoom',L.size);document.body.style.zoom=L.size===1?'':L.size;
+  const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=L.mode==='light'?'#eef0f3':L.mode==='amoled'?'#000000':'#0b0c0e';
+  {const ad=document.getElementById('mP');if(ad&&typeof ANAT_DEFS!=='undefined'){const sv=ad.closest('svg'),w=document.createElement('div');const md=LK.mode,mt=LK.metal;LK.mode='dark';LK.metal='silver';LK.cache=new Map();w.innerHTML=ANAT_DEFS;LK.mode=md;LK.metal=mt;LK.cache=new Map();sv.replaceWith(w.firstElementChild)}}
+  {let fx=document.getElementById('lkfix');if(!fx){fx=document.createElement('style');fx.id='lkfix';document.head.appendChild(fx)}fx.textContent=L.mode==='light'?'body.light .fig .sil{fill:#aeb4bb;stroke:#7f868f}body.light .fig .head{stroke:#8a9099}body.light .fig .skin{stroke:#8a9099}body.light .fig .ln{stroke:#8a9099}body.light .fig .mu{stroke:#9aa1aa}':''}
+  document.querySelectorAll('.side .brand').forEach(el=>{if(!el.dataset.h0)el.dataset.h0=el.innerHTML;el.innerHTML=el.dataset.h0})}
+function setLook(k,v){S.settings.look=Object.assign({},S.settings.look||{},{[k]:v});save();applyLook();render()}
+function vConfig(){const L=look();
+  const opt=(k,v,lab,sub)=>`<button class="lk-opt ${L[k]===v?'on':''}" onclick="setLook('${k}',${typeof v==='string'?`'${v}'`:v})"><b>${lab}</b>${sub?`<span>${sub}</span>`:''}</button>`;
+  return `<div class="grid g2">
+   <div class="card span2 lk-prev"><h3>Prévia</h3><div class="row" style="gap:14px;flex-wrap:wrap;align-items:center">
+     <div class="brand" style="border:0;margin:0;padding:0">${($('.side .brand')||{}).dataset?.h0||''}</div><span class="sp"></span>
+     <button class="btn red">Botão principal</button><button class="btn ghost">Secundário</button><span class="badge red">Destaque</span><span class="badge">Normal</span>
+     <div style="flex:1 1 220px">${bar('Proteína',128,170,'g')}</div></div></div>
+   <div class="card span2"><h3>Cor principal</h3><div class="lk-sw">${ACCENTS.map(([n,c])=>`<button class="lk-c ${L.acc.toLowerCase()===c?'on':''}" style="--sw:${c}" onclick="setLook('acc','${c}')"><i></i>${n}</button>`).join('')}
+     <label class="lk-c lk-custom ${ACCENTS.some(a=>a[1]===L.acc.toLowerCase())?'':'on'}"><input type="color" value="${L.acc}" onchange="setLook('acc',this.value)"><i style="--sw:${L.acc}"></i>Personalizada</label></div>
+     <p class="mut small">Muda botões, destaques, gráficos, a chama da logo e o brilho do fundo. As cores das transformações do ranking e dos troféus não mudam.</p></div>
+   <div class="card"><h3>Tema</h3><div class="lk-row">${opt('mode','dark','Escuro','padrão')}${opt('mode','light','Claro','fundo claro')}${opt('mode','amoled','Preto total','AMOLED, economiza bateria')}</div></div>
+   <div class="card"><h3>Metal</h3><div class="lk-row">${opt('metal','silver','Prata','padrão')}${opt('metal','gold','Dourado','')}${opt('metal','graphite','Grafite','mais discreto')}</div></div>
+   <div class="card"><h3>Fundo</h3><div class="lk-row">${opt('bg','gradient','Gradiente','brilho suave')}${opt('bg','flat','Liso','')}${opt('bg','lines','Listras','diagonais')}</div></div>
+   <div class="card"><h3>Texto e espaçamento</h3><div class="lk-row">${opt('size',.9,'Pequeno','90%')}${opt('size',1,'Normal','100%')}${opt('size',1.1,'Grande','110%')}${opt('size',1.2,'Extra','120%')}</div>
+     <div class="lk-row" style="margin-top:10px">${opt('dense',false,'Confortável','')}${opt('dense',true,'Compacto','mais coisa na tela')}</div></div>
+   <div class="card"><h3>Efeitos</h3><div class="lk-row">${opt('fx',true,'Ligados','brilhos e animações')}${opt('fx',false,'Reduzidos','visual mais limpo')}</div></div>
+   <div class="card"><h3>Sons e vibração</h3>
+     <div class="lk-row">${`<button class="lk-opt ${S.settings.sound!==false?'on':''}" onclick="A.sound(true);render()"><b>Som ligado</b></button><button class="lk-opt ${S.settings.sound===false?'on':''}" onclick="A.sound(false);render()"><b>Mudo</b></button>`}</div>
+     <label class="f" style="margin-top:12px">Volume <input type="range" min="0.1" max="1" step="0.05" value="${L.vol}" oninput="S.settings.look=Object.assign({},S.settings.look||{},{vol:+this.value})" onchange="save();sfx('beep')"></label>
+     <div class="lk-row" style="margin-top:10px">${opt('snd','classico','Clássico','')}${opt('snd','arcade','Arcade','8 bits')}${opt('snd','suave','Suave','')}</div>
+     <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" onclick="ensureAudio();sfx('beep')">Testar bipe</button><button class="btn sm ghost" onclick="ensureAudio();trophyPop(TROPHIES.find(t=>t.tier===3)||TROPHIES[0],true)">Testar troféu</button>
+      <label class="tg"><input type="checkbox" ${L.tsnd?'checked':''} onchange="setLook('tsnd',this.checked)">Som nos troféus</label><label class="tg"><input type="checkbox" ${S.settings.vibrate!==false?'checked':''} onchange="S.settings.vibrate=this.checked;save()">Vibrar</label></div></div>
+   <div class="card span2"><div class="row"><span class="mut small">As preferências de aparência ficam salvas e valem no PC e no celular.</span><span class="sp"></span><button class="btn ghost" onclick="S.settings.look={};save();applyLook();render();toast('Aparência padrão restaurada.')">Restaurar padrão</button></div></div>
+  </div>`}
+/* sons */
+function tone(f,d,t0,type,gain){if(!AC)return;try{const L=look(),o=AC.createOscillator(),g=AC.createGain();o.type=type||({classico:'sine',arcade:'square',suave:'triangle'}[L.snd]||'sine');o.frequency.value=f;const v=Math.max(.0002,(gain||.4)*L.vol*(o.type==='square'?.35:1)),t=AC.currentTime+(t0||0);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
+function sfx(k){if(S.settings.sound===false)return;ensureAudio();if(!AC)return;
+  if(k==='beep')tone(880,.12);
+  else if(k==='trophy'){if(!look().tsnd)return;[[523.25,0],[659.25,.09],[783.99,.18],[1046.5,.3]].forEach(([f,t])=>tone(f,.42,t,'triangle',.32));tone(1567.98,.7,.42,'sine',.18);tone(2093,.5,.5,'sine',.1)}
+  else if(k==='level'){[[392,0],[523.25,.1],[659.25,.2],[783.99,.3],[1046.5,.42]].forEach(([f,t])=>tone(f,.3,t,'square',.18))}
+  else if(k==='chal'){[[659.25,0],[880,.1],[1318.5,.2]].forEach(([f,t])=>tone(f,.25,t,'sine',.28))}}
+document.addEventListener('pointerdown',()=>{try{ensureAudio()}catch(e){}},{once:true});
+
+/* ============ Troféus, XP e desafios ============ */
+const TIERS=[{n:'Bronze',c:'#cd7f4a',c2:'#8a4b22',xp:50},{n:'Prata',c:'#d5dbe2',c2:'#7d868f',xp:100},{n:'Ouro',c:'#f3c64b',c2:'#a57412',xp:200},{n:'Platina',c:'#7fe3e0',c2:'#2a8f9c',xp:400},{n:'Lendário',c:'#ff5ad2',c2:'#7a2bd6',xp:800}];
+const TCATS=[['forca','Força'],['transf','Transformações'],['consist','Consistência'],['tempo','Tempo de treino'],['volume','Volume'],['dieta','Dieta'],['corpo','Corpo'],['nivel','Nível e desafios'],['secret','Secretos']];
+const TICON={forca:'<path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/>',transf:'<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>',consist:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/>',
+ tempo:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',volume:'<path d="M3 20h18M6 20V10M10 20V4M14 20v-8M18 20V7"/>',dieta:'<path d="M12 7c-2-3-7-2-7 3 0 6 4 11 7 11s7-5 7-11c0-5-5-6-7-3zM12 7c0-2 1-4 3-5"/>',
+ corpo:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M8 22l4-8 4 8M6 11h12"/>',nivel:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>',secret:'<path d="M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V15M12 19h.01"/><circle cx="12" cy="12" r="10"/>'};
+const TROPHIES=[];
+const T_=(id,cat,tier,name,desc,metric,goal,o)=>TROPHIES.push(Object.assign({id,cat,tier,name,desc,metric,goal},o||{}));
+// Força (22)
+T_('f_sup60','forca',0,'Primeiro passo no banco','Supino reto com 1RM estimado de 60 kg','e1:Supino reto com barra',60);
+T_('f_sup80','forca',1,'Supino de respeito','Supino reto com 1RM estimado de 80 kg','e1:Supino reto com barra',80);
+T_('f_sup90','forca',2,'Quase lá','Supino reto com 1RM estimado de 90 kg','e1:Supino reto com barra',90);
+T_('f_sup100','forca',3,'Clube dos 100','Supino reto com 1RM estimado de 100 kg','e1:Supino reto com barra',100);
+T_('f_sup100r','forca',4,'Cem de verdade','Levantar 100 kg no supino reto (peso real, 1 repetição ou mais)','w1:Supino reto com barra',100);
+T_('f_sup1bw','forca',2,'Seu próprio peso','Supino reto com 1RM igual ao seu peso corporal','r:Supino reto com barra',1,{fmt:'x'});
+T_('f_ag100','forca',1,'Agachamento de três dígitos','Agachamento livre com 1RM estimado de 100 kg','e1:Agachamento livre com barra',100);
+T_('f_ag140','forca',2,'Pernas de aço','Agachamento livre com 1RM estimado de 140 kg','e1:Agachamento livre com barra',140);
+T_('f_ag180','forca',3,'Base sólida','Agachamento livre com 1RM estimado de 180 kg','e1:Agachamento livre com barra',180);
+T_('f_ag200','forca',4,'Duzentão','Agachamento livre com 1RM estimado de 200 kg','e1:Agachamento livre com barra',200);
+T_('f_tr140','forca',1,'Tirando do chão','Levantamento terra com 1RM estimado de 140 kg','e1:Levantamento terra',140);
+T_('f_tr180','forca',2,'Terra firme','Levantamento terra com 1RM estimado de 180 kg','e1:Levantamento terra',180);
+T_('f_tr220','forca',3,'Arranca-toco','Levantamento terra com 1RM estimado de 220 kg','e1:Levantamento terra',220);
+T_('f_dv50','forca',1,'Ombros de pedra','Desenvolvimento militar com 1RM estimado de 50 kg','e1:Desenvolvimento militar com barra',50);
+T_('f_dv70','forca',2,'Acima da cabeça','Desenvolvimento militar com 1RM estimado de 70 kg','e1:Desenvolvimento militar com barra',70);
+T_('f_px100','forca',1,'Asas abertas','Puxada frente com 1RM estimado de 100 kg','e1:Puxada frente',100);
+T_('f_lp300','forca',1,'Prensa pesada','Leg press 45° com 1RM estimado de 300 kg','e1:Leg press 45°',300);
+T_('f_rm100','forca',2,'Remada centenária','Remada curvada com 1RM estimado de 100 kg','e1:Remada curvada com barra',100);
+T_('f_tot300','forca',1,'Total de 300','Supino + agachamento + terra somando 300 kg (1RM estimado)','total',300);
+T_('f_tot400','forca',2,'Total de 400','Supino + agachamento + terra somando 400 kg','total',400);
+T_('f_tot500','forca',3,'Total de 500','Supino + agachamento + terra somando 500 kg','total',500);
+T_('f_goal1','forca',2,'Meta batida','Bater uma das suas metas de força','goals',1);
+// Transformações (12)
+['Kaioken','Super Saiyajin','Super Saiyajin 2','Super Saiyajin 3','Super Saiyajin God','Super Saiyajin Blue','Ultra Instinto'].forEach((n,i)=>T_('t_f'+(i+1),'transf',[0,1,2,2,3,3,4][i],n,`Chegar à forma ${n} em qualquer exercício`,'form',i+1));
+T_('t_avg','transf',2,'Transformação completa','Forma atual (média) em Super Saiyajin','formAvg',2);
+T_('t_ssj5','transf',2,'Esquadrão dourado','5 exercícios em Super Saiyajin ou acima','ssjCount',5);
+T_('t_p2000','transf',1,'Poder de luta 2.000','Poder de luta de 2.000','power',2000);
+T_('t_p3000','transf',2,'Poder de luta 3.000','Poder de luta de 3.000','power',3000);
+T_('t_p4000','transf',3,'Poder de luta 4.000','Poder de luta de 4.000','power',4000);
+// Consistência (13)
+T_('c_w1','consist',0,'Primeiro treino','Registrar o primeiro treino','workouts',1);
+T_('c_w10','consist',0,'Pegando o ritmo','10 treinos registrados','workouts',10);
+T_('c_w25','consist',1,'Frequentador','25 treinos registrados','workouts',25);
+T_('c_w50','consist',2,'Rato de academia','50 treinos registrados','workouts',50);
+T_('c_w100','consist',3,'Centurião','100 treinos registrados','workouts',100);
+T_('c_w200','consist',4,'Inabalável','200 treinos registrados','workouts',200);
+T_('c_wk3','consist',0,'Semana firme','3 treinos na mesma semana','bestWeek',3);
+T_('c_wk4','consist',1,'Semana perfeita','4 treinos na mesma semana','bestWeek',4);
+T_('c_st4','consist',2,'Um mês sem falhar','4 semanas seguidas com 3 treinos ou mais','streak',4);
+T_('c_st8','consist',3,'Dois meses sem falhar','8 semanas seguidas com 3 treinos ou mais','streak',8);
+T_('c_st12','consist',4,'Disciplina de monge','12 semanas seguidas com 3 treinos ou mais','streak',12);
+T_('c_fui30','consist',1,'Presença marcada','30 dias marcados como “fui”','fui',30);
+T_('c_block','consist',2,'Bloco concluído','Terminar um bloco de treino com pelo menos 75% dos treinos','blocks',1);
+// Tempo (10)
+T_('s_7','tempo',0,'Primeira semana','1 semana desde o primeiro treino','span',7);
+T_('s_30','tempo',0,'Primeiro mês','1 mês desde o primeiro treino','span',30);
+T_('s_90','tempo',1,'Três meses de estrada','3 meses desde o primeiro treino','span',90);
+T_('s_180','tempo',2,'Meio ano','6 meses desde o primeiro treino','span',180);
+T_('s_365','tempo',3,'Um ano de ferro','1 ano desde o primeiro treino','span',365);
+T_('h_10','tempo',0,'10 horas de treino','Somar 10 horas treinando','hours',10);
+T_('h_25','tempo',1,'25 horas de treino','Somar 25 horas treinando','hours',25);
+T_('h_50','tempo',2,'50 horas de treino','Somar 50 horas treinando','hours',50);
+T_('h_100','tempo',3,'100 horas de treino','Somar 100 horas treinando','hours',100);
+T_('h_long','tempo',1,'Maratona','Um treino de 90 minutos ou mais','longest',90);
+// Volume (9)
+T_('v_1','volume',0,'Primeira tonelada','Levantar 1 tonelada no total (carga × repetições)','volume',1);
+T_('v_10','volume',0,'10 toneladas','Levantar 10 toneladas no total','volume',10);
+T_('v_25','volume',1,'25 toneladas','Levantar 25 toneladas no total','volume',25);
+T_('v_100','volume',2,'100 toneladas','Levantar 100 toneladas no total','volume',100);
+T_('v_250','volume',3,'250 toneladas','Levantar 250 toneladas no total','volume',250);
+T_('v_s5','volume',1,'Treino de 5 toneladas','5 toneladas em um único treino','sessVol',5);
+T_('v_s10','volume',2,'Treino de 10 toneladas','10 toneladas em um único treino','sessVol',10);
+T_('v_sets','volume',1,'500 séries','Completar 500 séries','sets',500);
+T_('v_reps','volume',2,'5.000 repetições','Completar 5.000 repetições','reps',5000);
+// Dieta (11)
+T_('d_1','dieta',0,'Dia limpo','Cumprir a dieta em um dia','dietOk',1);
+T_('d_7','dieta',1,'Uma semana na linha','Cumprir a dieta em 7 dias','dietOk',7);
+T_('d_30','dieta',2,'30 dias na linha','Cumprir a dieta em 30 dias','dietOk',30);
+T_('d_100','dieta',3,'100 dias na linha','Cumprir a dieta em 100 dias','dietOk',100);
+T_('d_s3','dieta',0,'Três seguidos','Cumprir a dieta 3 dias seguidos','dietStreak',3);
+T_('d_s7','dieta',2,'Semana impecável','Cumprir a dieta 7 dias seguidos','dietStreak',7);
+T_('d_s14','dieta',3,'Duas semanas impecáveis','Cumprir a dieta 14 dias seguidos','dietStreak',14);
+T_('d_p1','dieta',0,'Proteína batida','Bater a meta de proteína em um dia','protein',1);
+T_('d_p7','dieta',1,'7 dias de proteína','Bater a meta de proteína em 7 dias','protein',7);
+T_('d_p30','dieta',2,'30 dias de proteína','Bater a meta de proteína em 30 dias','protein',30);
+T_('d_any30','dieta',1,'Diário em dia','Marcar a dieta (cumprida, meio ou não) em 30 dias','dietAny',30);
+// Corpo (9)
+T_('b_m1','corpo',0,'Ponto de partida','Registrar a primeira medição','meas',1);
+T_('b_m4','corpo',0,'Acompanhando','Registrar 4 medições','meas',4);
+T_('b_l1','corpo',0,'-1 kg','Perder 1 kg desde a primeira pesagem','wLost',1);
+T_('b_l3','corpo',1,'-3 kg','Perder 3 kg desde a primeira pesagem','wLost',3);
+T_('b_l5','corpo',2,'-5 kg','Perder 5 kg desde a primeira pesagem','wLost',5);
+T_('b_l8','corpo',3,'-8 kg','Perder 8 kg desde a primeira pesagem','wLost',8);
+T_('b_l10','corpo',4,'-10 kg','Perder 10 kg desde a primeira pesagem','wLost',10);
+T_('b_c3','corpo',1,'Cintura -3 cm','Diminuir 3 cm de cintura desde a primeira medição','waistLost',3);
+T_('b_c6','corpo',2,'Cintura -6 cm','Diminuir 6 cm de cintura desde a primeira medição','waistLost',6);
+// Nível e desafios (6)
+T_('x_l5','nivel',0,'Nível 5','Chegar ao nível 5 de atleta','level',5);
+T_('x_l10','nivel',1,'Nível 10','Chegar ao nível 10 de atleta','level',10);
+T_('x_l20','nivel',2,'Nível 20','Chegar ao nível 20 de atleta','level',20);
+T_('ch_1','nivel',0,'Desafiado','Completar um desafio da semana','chal',1);
+T_('ch_10','nivel',1,'Caçador de desafios','Completar 10 desafios da semana','chal',10);
+T_('ch_all','nivel',2,'Semana gabaritada','Completar os 3 desafios de uma semana','chalAll',1);
+// Secretos (8)
+T_('z_sun','secret',1,'Domingo é dia de treino','Treinar num domingo','sunday',1,{secret:1});
+T_('z_wknd','secret',1,'Guerreiro de fim de semana','Treinar no sábado e no domingo do mesmo fim de semana','weekend',1,{secret:1});
+T_('z_back','secret',1,'A volta','Voltar a treinar depois de 14 dias ou mais parado','comeback',1,{secret:1});
+T_('z_3pr','secret',2,'Dia inspirado','Bater 3 recordes no mesmo treino','prSess',3,{secret:1});
+T_('z_swap','secret',0,'Plano B','Trocar um exercício por um equivalente no treino','swap',1,{secret:1});
+T_('z_early','secret',1,'Madrugador','Começar um treino antes das 7h','early',1,{secret:1});
+T_('z_night','secret',1,'Coruja','Começar um treino depois das 21h','night',1,{secret:1});
+T_('z_hol','secret',2,'Sem feriado','Treinar no Natal, no Réveillon ou no Ano Novo','holiday',1,{secret:1});
+/* XP */
+const XP={workout:100,set:2,pr:50,dietOk:40,dietMeio:15,meas:30,chal:150};
+const lvlNeed=n=>150*n*(n+1); // XP total para chegar ao nível n+1
+function lvlOf(xp){let L=1;while(xp>=lvlNeed(L))L++;return{lvl:L,cur:xp-(L>1?lvlNeed(L-1):0),need:lvlNeed(L)-(L>1?lvlNeed(L-1):0)}}
+const LVL_T=[[1,'Iniciante'],[5,'Aprendiz'],[10,'Guerreiro'],[15,'Veterano'],[20,'Elite'],[30,'Mestre'],[45,'Lenda']];
+const lvlTitle=l=>LVL_T.filter(x=>l>=x[0]).pop()[1];
+/* desafios semanais */
+const CHALS=[
+ ['w3','Treinar 3 vezes','treinos',3,'workouts'],['w4','Treinar 4 vezes','treinos',4,'workouts'],['dok3','Cumprir a dieta em 3 dias','dias',3,'dietOk'],['dok5','Cumprir a dieta em 5 dias','dias',5,'dietOk'],
+ ['dnn5','Nenhum dia fora da dieta em 5 dias marcados','dias',5,'dietNotBad'],['pr1','Bater 1 recorde','recorde',1,'prs'],['pr2','Bater 2 recordes','recordes',2,'prs'],['s50','Completar 50 séries','séries',50,'sets'],
+ ['s70','Completar 70 séries','séries',70,'sets'],['v12','Levantar 12 toneladas','t',12,'volume'],['v20','Levantar 20 toneladas','t',20,'volume'],['m1','Registrar o peso','pesagem',1,'meas'],
+ ['p4','Bater a proteína em 4 dias','dias',4,'protein'],['b2','Treinar 2 dias seguidos','vez',1,'back2back'],['h1','Um treino de 60 min ou mais','treino',1,'long60']];
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function weekChals(wk){const pool=CHALS.slice(),out=[];let h=hashStr('shape'+wk);const used=new Set();while(out.length<3&&pool.length){const i=h%pool.length;h=Math.imul(h^(h>>>13),2654435761)>>>0;const c=pool.splice(i,1)[0];if(used.has(c[4]))continue;used.add(c[4]);out.push(c)}return out}
+function estDur(l){if(+l.dur>0)return +l.dur;let s=0;l.entries.forEach(e=>{const n=e.sets.filter(x=>x.done).length||e.sets.length;s+=n*((+e.rest||90)+40)});return Math.round(s/60)}
+function dayFacts(){ // estatísticas por dia (para desafios)
+  const F={};const f=d=>F[d]||(F[d]={workouts:0,sets:0,volume:0,prs:0,dietOk:0,dietNotBad:0,dietAny:0,protein:0,meas:0,long60:0});
+  sortedLogs().forEach(l=>{const x=f(l.date);x.workouts++;l.entries.forEach(e=>e.sets.forEach(s=>{if(s.done&&s.r){x.sets++;if(+s.w>0)x.volume+=s.w*s.r/1000}}));if(estDur(l)>=60)x.long60=1});
+  prEvents().forEach(e=>f(e.date).prs++);
+  Object.entries(S.dietAdh||{}).forEach(([d,v])=>{const x=f(d);x.dietAny=1;if(v==='ok')x.dietOk=1;if(v!=='nok')x.dietNotBad=1});
+  Object.keys(S.dietLog||{}).forEach(d=>{try{const tp=dayPlan(d).targets,tt=dietTotals(d);if(tp&&tp.p&&tt.p>=tp.p*.95)f(d).protein=1}catch(e){}});
+  (S.meas||[]).forEach(m=>{if(m.peso!==''&&m.peso!=null)f(m.date).meas=1});return F}
+function chalEval(wk,F){const days=[...Array(7)].map((_,i)=>addDays(wk,i));return weekChals(wk).map(c=>{let v;
+  if(c[4]==='back2back'){v=days.some((d,i)=>i&&F[d]&&F[d].workouts&&F[days[i-1]]&&F[days[i-1]].workouts)?1:0}
+  else v=days.reduce((a,d)=>a+(F[d]?F[d][c[4]]||0:0),0);return{id:c[0],name:c[1],unit:c[2],goal:c[3],v:+v.toFixed(c[4]==='volume'?1:0),done:v>=c[3],end:days[6]}})}
+/* motor */
+let TRO=null;
+function troCompute(){
+  const logs=sortedLogs(),T0=today();const ser={};const up=(k,d,v)=>{const a=ser[k]||(ser[k]=[]);if(!a.length||v>a[a.length-1][1])a.push([d,v])};const flag=(k,d)=>up(k,d,1);
+  const meas=measSorted();const bwAt=d=>{let w=0;meas.forEach(m=>{if(m.date<=d&&+m.peso>0)w=+m.peso});if(!w){const f=meas.find(m=>+m.peso>0);w=f?+f.peso:0}return w};
+  const exBest={},w1={};let n=0,vol=0,sets=0,reps=0,mins=0,prev=null;const weeks={};const exN=id=>(exById(id)||{}).name||'';const prByDate={};prEvents().forEach(e=>prByDate[e.date]=(prByDate[e.date]||0)+1);let prs=0;
+  logs.forEach(l=>{const d=l.date;n++;up('workouts',d,n);let sv=0;
+    l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;reps+=+s.r;if(+s.w>0){sv+=s.w*s.r;const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}});
+      if(nm){if(exBest[e.exId])up('e1:'+nm,d,Math.round(exBest[e.exId]*10)/10);if(w1[nm])up('w1:'+nm,d,w1[nm])}
+      if(e.subFor)flag('swap',d)});
+    vol+=sv;up('volume',d,+(vol/1000).toFixed(2));up('sessVol',d,+(sv/1000).toFixed(2));up('sets',d,sets);up('reps',d,reps);
+    const du=estDur(l);mins+=du;up('hours',d,+(mins/60).toFixed(1));up('longest',d,du);
+    const bw=bwAt(d);const sup=exBest[(S.exercises.find(e=>e.name==='Supino reto com barra')||{}).id]||0;if(bw&&sup)up('r:Supino reto com barra',d,+(sup/bw).toFixed(3));
+    const big=['Supino reto com barra','Agachamento livre com barra','Levantamento terra'].map(nm=>exBest[(S.exercises.find(e=>e.name===nm)||{}).id]||0);
+    const tot=big.reduce((a,b)=>a+b,0);up('total',d,Math.round(tot));if(bw)up('power',d,Math.round(tot/bw*1000));
+    let mx=-1,cnt=0,sum=0,k=0;Object.entries(exBest).forEach(([id,v])=>{const ex=exById(id);if(!ex)return;const L=rankStd(ex);if(!L||L.type!=='ratio'||!bw)return;const x=v/bw;let lv=0;L.t.forEach((t,i)=>{if(x>=t)lv=i});const nx=L.t[lv+1];const fr=nx!=null?Math.min(.99,(x-L.t[lv])/(nx-L.t[lv])):0;mx=Math.max(mx,lv);if(lv>=2)cnt++;sum+=lv+fr;k++});
+    if(mx>=0)up('form',d,mx);up('ssjCount',d,cnt);if(k)up('formAvg',d,Math.floor(sum/k));
+    const p=prByDate[d]||0;prs+=p;up('prs',d,prs);up('prSess',d,p);
+    const wd=parseD(d).getDay();if(wd===0)flag('sunday',d);if(wd===0&&logs.some(o=>o.date===addDays(d,-1)))flag('weekend',d);
+    if(prev&&(parseD(d)-parseD(prev))/864e5>=14)flag('comeback',d);if(l.t0!=null){if(l.t0<7)flag('early',d);if(l.t0>=21)flag('night',d)}
+    if(/-(12-25|12-31|01-01)$/.test(d))flag('holiday',d);prev=d;
+    const wk=weekStart(d);weeks[wk]=(weeks[wk]||0)+1;up('bestWeek',d,weeks[wk])});
+  // reps máximos no peso do corpo usam o ranking, não troféus. Sequência de semanas:
+  let st=0,lastWk=null;Object.keys(weeks).sort().forEach(wk=>{if(weeks[wk]>=3){st=lastWk&&addDays(lastWk,7)===wk&&st?st+1:1;lastWk=wk;up('streak',addDays(wk,6)>T0?T0:addDays(wk,6),st)}else{st=0;lastWk=wk}});
+  const fuiDays=[...new Set([...Object.keys(S.attendance||{}).filter(d=>S.attendance[d]==='fui'),...logs.map(l=>l.date)])].sort();fuiDays.forEach((d,i)=>up('fui',d,i+1));
+  if(S.block&&S.block.start){const end=addDays(S.block.start,S.block.weeks*7-1);const done=logs.filter(l=>l.date>=S.block.start&&l.date<=end).length;if(end<=T0&&done>=S.block.weeks*4*.75)up('blocks',end,1)}
+  if(logs.length){const f0=logs[0].date;[7,30,90,180,365].forEach(dd=>{const dt=addDays(f0,dd);if(dt<=T0)up('span',dt,dd)});ser.spanNow=Math.round((parseD(T0)-parseD(f0))/864e5)}
+  // dieta
+  const adh=Object.keys(S.dietAdh||{}).sort();let ok=0,any=0,ds=0,pd=null;adh.forEach(d=>{const v=S.dietAdh[d];any++;up('dietAny',d,any);if(v==='ok'){ok++;up('dietOk',d,ok);ds=pd&&addDays(pd,1)===d&&ds?ds+1:1;pd=d;up('dietStreak',d,ds)}else{ds=0;pd=null}});
+  let pc=0;Object.keys(S.dietLog||{}).sort().forEach(d=>{try{const tp=dayPlan(d).targets,tt=dietTotals(d);if(tp&&tp.p&&tt.p>=tp.p*.95){pc++;up('protein',d,pc)}}catch(e){}});
+  // corpo
+  let mc=0;const w0=(meas.find(m=>+m.peso>0)||{}).peso,c0=(meas.find(m=>+m.cintura>0)||{}).cintura;meas.forEach(m=>{mc++;up('meas',m.date,mc);if(w0&&+m.peso>0)up('wLost',m.date,+(w0-m.peso).toFixed(1));if(c0&&+m.cintura>0)up('waistLost',m.date,+(c0-m.cintura).toFixed(1))});
+  // metas
+  const gd=[];(S.goals||[]).forEach(g=>{const nm=exN(g.exId);const a=ser['e1:'+nm]||[];const h=a.find(p=>p[1]>=+g.target);if(h&&+g.target>0)gd.push(h[0])});(S.goalsLift||[]).forEach(g=>{const nm=exN(g.exId);const b=bestLift(g.exId,+g.reps||1);if(b.w>=+g.target&&+g.target>0)gd.push(b.d)});gd.sort().forEach((d,i)=>up('goals',d,i+1));
+  // desafios
+  const F=dayFacts();const wks=new Set();Object.keys(F).forEach(d=>wks.add(weekStart(d)));let cc=0,ca=0;const chal={};[...wks].sort().forEach(wk=>{const r=chalEval(wk,F);chal[wk]=r;const end=addDays(wk,6);r.forEach(c=>{if(c.done){cc++;up('chal',end>T0?T0:end,cc)}});if(r.every(c=>c.done)){ca++;up('chalAll',end>T0?T0:end,ca)}});
+  // XP (sem os troféus de nível)
+  const xpEv=[];logs.forEach(l=>{let s=0;l.entries.forEach(e=>e.sets.forEach(x=>{if(x.done&&x.r)s++}));xpEv.push([l.date,XP.workout+s*XP.set])});prEvents().forEach(e=>xpEv.push([e.date,XP.pr]));
+  adh.forEach(d=>{const v=S.dietAdh[d];if(v==='ok')xpEv.push([d,XP.dietOk]);else if(v==='meio')xpEv.push([d,XP.dietMeio])});meas.forEach(m=>xpEv.push([m.date,XP.meas]));
+  Object.values(chal).forEach(r=>r.forEach(c=>{if(c.done)xpEv.push([c.end>T0?T0:c.end,XP.chal])}));
+  const earned={};const val=t=>{const a=ser[t.metric]||[];return a.length?a[a.length-1][1]:0};
+  TROPHIES.filter(t=>t.metric!=='level').forEach(t=>{const a=ser[t.metric]||[];const h=a.find(p=>p[1]>=t.goal);if(h)earned[t.id]=h[0]});
+  const stored=(S.tro&&S.tro.e)||{};Object.entries(stored).forEach(([id,d])=>{if(!earned[id]&&TROPHIES.some(t=>t.id===id&&t.metric!=='level'))earned[id]=d});
+  TROPHIES.forEach(t=>{if(earned[t.id]&&t.metric!=='level')xpEv.push([earned[t.id],TIERS[t.tier].xp])});
+  xpEv.sort((a,b)=>a[0]<b[0]?-1:1);let xp=0;xpEv.forEach(([d,v])=>{xp+=v;up('level',d,lvlOf(xp).lvl)});
+  TROPHIES.filter(t=>t.metric==='level').forEach(t=>{const a=ser.level||[];const h=a.find(p=>p[1]>=t.goal);if(h)earned[t.id]=h[0];else if(stored[t.id])earned[t.id]=stored[t.id]});
+  TRO={ser,earned,val,xp,L:lvlOf(xp),chal,F};return TRO}
+function troProgress(t){if(!TRO)troCompute();if(t.metric==='span')return[Math.min(TRO.ser.spanNow||0,t.goal),t.goal];return[Math.min(TRO.val(t),t.goal),t.goal]}
+/* notificação */
+const TQ=[];let TQbusy=false;
+function medalSVG(t,sz,locked){const T=TIERS[t.tier],id='md'+t.id+(locked?'l':'')+sz;const c1=locked?'#3a3e45':T.c,c2=locked?'#1e2024':T.c2;
+  return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" class="medal"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:${c1}"/><stop offset="1" style="stop-color:${c2}"/></linearGradient></defs>
+   <path d="M32 3l25 14.5v29L32 61 7 46.5v-29z" style="fill:url(#${id})"/><path d="M32 9l20 11.5v23L32 55 12 43.5v-23z" style="fill:#0f1013;opacity:.82"/>
+   <g transform="translate(20 20)" style="fill:none;stroke:${locked?'#5c636c':T.c};stroke-width:2;stroke-linecap:round;stroke-linejoin:round">${t.secret?(locked?TICON.secret:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'):TICON[t.cat]}</g></svg>`}
+function trophyPop(t,test){TQ.push({t,test});if(!TQbusy)tqNext()}
+function tqNext(){const it=TQ.shift();if(!it){TQbusy=false;return}TQbusy=true;const t=it.t,T=TIERS[t.tier];let el=document.getElementById('tpop');if(!el){el=document.createElement('div');el.id='tpop';document.body.appendChild(el)}
+  el.innerHTML=`<div class="tp-in" style="--tc:${T.c};--tc2:${T.c2}" onclick="go('trofeus');document.getElementById('tpop').classList.remove('show')"><div class="tp-ic"><svg viewBox="0 0 24 24" class="tp-cup"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3M12 14v4M8 21h8M9.5 18h5"/></svg><i></i><i></i><i></i></div>
+   <div class="tp-tx"><div class="tp-k">${it.test?'Prévia · ':''}Troféu desbloqueado · ${T.n}</div><div class="tp-n">${esc(t.name)}</div><div class="tp-d">${esc(t.desc)} · +${T.xp} XP</div></div></div>`;
+  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');sfx('trophy');vib([30,40,30,40,80]);setTimeout(()=>{el.classList.remove('show');setTimeout(tqNext,450)},4200)}
+let troT=null,troBusy=false;
+function troSched(){clearTimeout(troT);troT=setTimeout(troCheck,500)}
+function troCheck(){if(troBusy)return;troBusy=true;try{const prevL=TRO?TRO.L.lvl:null;troCompute();S.tro=S.tro||{};const st=S.tro.e||{};const first=!S.tro.init;const nw=TROPHIES.filter(t=>TRO.earned[t.id]&&!st[t.id]);
+  const chDone=S.tro.ch||{};const newCh=[];Object.entries(TRO.chal).forEach(([wk,r])=>r.forEach(c=>{const k=wk+':'+c.id;if(c.done&&!chDone[k]){chDone[k]=1;newCh.push(c)}}));
+  if(nw.length||first||newCh.length){S.tro.e=Object.assign({},st,...nw.map(t=>({[t.id]:TRO.earned[t.id]})));S.tro.ch=chDone;S.tro.init=1;troBusy=true;save();
+    if(first){if(nw.length)setTimeout(()=>{toast(`🏆 Troféus ativados! Você já tinha conquistado ${nw.length} troféu${nw.length>1?'s':''} com o que treinou até aqui.`,6000);sfx('trophy')},600)}
+    else{nw.forEach(t=>trophyPop(t));if(newCh.length&&!nw.length){sfx('chal');toast(`✅ Desafio da semana concluído: ${newCh.map(c=>c.name).join(' · ')} (+${XP.chal} XP)`,4500)}}
+    if(UI.tab==='trofeus'||UI.tab==='inicio'||UI.tab==='painel')render()}
+  if(!first&&prevL&&TRO.L.lvl>prevL)setTimeout(()=>{sfx('level');toast(`⭐ Nível ${TRO.L.lvl}! Agora você é ${lvlTitle(TRO.L.lvl)}.`,4500)},nw.length?4800:300)}catch(e){console.error(e)}troBusy=false}
+/* telas */
+function chalHTML(compact){if(!TRO)troCompute();const wk=weekStart(today());const r=chalEval(wk,TRO.F);const left=Math.round((parseD(addDays(wk,7))-parseD(today()))/864e5);
+  return `<div class="chal ${compact?'col':''}">${r.map(c=>`<div class="ch ${c.done?'ok':''}"><div class="ch-h"><span class="ch-ck">${c.done?'✓':''}</span><b>${esc(c.name)}</b><span class="sp"></span><span class="mut small">${fmtN(Math.min(c.v,c.goal),c.unit==='t'?1:0)} / ${c.goal} ${c.unit}</span></div><div class="nbar"><i style="width:${Math.min(100,c.v/c.goal*100)}%;background:${c.done?'#22a559':'var(--red)'}"></i></div></div>`).join('')}</div>
+   ${compact?'':`<p class="mut small" style="margin:8px 0 0">Desafios novos toda segunda · faltam ${left} dia${left>1?'s':''} · cada desafio vale ${XP.chal} XP</p>`}`}
+function lvlHTML(){if(!TRO)troCompute();const L=TRO.L;return `<div class="lvl"><div class="lvl-b"><span>${L.lvl}</span></div><div style="flex:1;min-width:0"><div class="hc-k">Nível do atleta</div><div class="lvl-t">${lvlTitle(L.lvl)}</div>
+  <div class="nbar" style="height:9px;margin-top:6px"><i style="width:${Math.min(100,L.cur/L.need*100)}%;background:var(--redgrad)"></i></div><div class="mut small" style="margin-top:4px">${fmtN(L.cur)} / ${fmtN(L.need)} XP para o nível ${L.lvl+1} · total ${fmtN(TRO.xp)} XP</div></div></div>`}
+function trophyCard(t){const d=TRO.earned[t.id],T=TIERS[t.tier],hid=t.secret&&!d;const [cur,goal]=troProgress(t);const pc=goal?cur/goal*100:0;
+  return `<div class="tro ${d?'got':''} t${t.tier}" style="--tc:${T.c};--tc2:${T.c2}">${medalSVG(t,64,!d)}<div class="tro-b"><div class="tro-k">${T.n}${t.secret?' · secreto':''}</div><div class="tro-n">${hid?'???':esc(t.name)}</div><div class="tro-d">${hid?'Troféu secreto: continue treinando para descobrir.':esc(t.desc)}</div>
+   ${d?`<div class="tro-dt">Conquistado em ${fmtD(d)} · +${T.xp} XP</div>`:hid?'':`<div class="nbar" style="margin-top:8px"><i style="width:${Math.min(100,pc)}%;background:var(--tc)"></i></div><div class="tro-p">${fmtN(cur,goal<10&&cur%1?2:cur%1?1:0)} / ${fmtN(goal)}</div>`}</div></div>`}
+function vTrofeus(){troCompute();const all=TROPHIES,got=all.filter(t=>TRO.earned[t.id]);const f=UI.troCat||'',sh=UI.troShow||'all';
+  let xs=all.filter(t=>(!f||t.cat===f)&&(sh==='all'||(sh==='got'?TRO.earned[t.id]:!TRO.earned[t.id])));
+  xs.sort((a,b)=>(!!TRO.earned[b.id]-!!TRO.earned[a.id])||(sh!=='todo'&&TRO.earned[a.id]&&TRO.earned[b.id]?(TRO.earned[b.id]>TRO.earned[a.id]?1:-1):0)||TCATS.findIndex(c=>c[0]===a.cat)-TCATS.findIndex(c=>c[0]===b.cat)||a.tier-b.tier);
+  const recent=got.slice().sort((a,b)=>TRO.earned[b.id]>TRO.earned[a.id]?1:-1).slice(0,5);const pct=got.length/all.length;
+  const near=all.filter(t=>!TRO.earned[t.id]&&!t.secret).map(t=>{const [c,g]=troProgress(t);return{t,p:g?c/g:0}}).filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,3);
+  return `<div class="tro-hero"><div class="tro-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#24272c" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="url(#trg)" stroke-width="10" stroke-linecap="round" pathLength="100" stroke-dasharray="${(pct*100).toFixed(1)} 100" transform="rotate(-90 60 60)"/><defs><linearGradient id="trg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c64b"/><stop offset="1" stop-color="#e0182d"/></linearGradient></defs></svg>
+     <div><b>${got.length}</b><span>de ${all.length}</span></div></div>
+    <div class="tro-hmid"><div class="hc-k">Sala de troféus</div><div class="tro-ht">${got.length?`${got.length} conquistado${got.length>1?'s':''}`:'Nenhum troféu ainda'}</div>
+     <div class="tro-tiers">${TIERS.map((T,i)=>`<span style="--tc:${T.c}"><i></i>${T.n} <b>${got.filter(t=>t.tier===i).length}</b>/${all.filter(t=>t.tier===i).length}</span>`).join('')}</div>${lvlHTML()}</div>
+    <div class="tro-hside"><div class="hc-k">Mais perto de conquistar</div>${near.map(x=>`<div class="tro-near"><span>${esc(x.t.name)}</span><div class="nbar"><i style="width:${Math.round(x.p*100)}%;background:${TIERS[x.t.tier].c}"></i></div></div>`).join('')||'<div class="mut small">—</div>'}
+     ${recent.length?`<div class="hc-k" style="margin-top:12px">Últimos conquistados</div><div class="tro-rec">${recent.map(t=>`<span title="${esc(t.name)}">${medalSVG(t,34,false)}</span>`).join('')}</div>`:''}</div></div>
+   <div class="card" style="margin-top:18px"><h3>Desafios da semana</h3>${chalHTML()}</div>
+   <div class="card" style="margin-top:18px"><h3>Todos os troféus <span class="r"><span class="seg"><button class="${sh==='all'?'on':''}" onclick="UI.troShow='all';render()">Todos</button><button class="${sh==='got'?'on':''}" onclick="UI.troShow='got';render()">Conquistados</button><button class="${sh==='todo'?'on':''}" onclick="UI.troShow='todo';render()">Faltando</button></span></span></h3>
+    <div class="chips" style="margin-bottom:14px"><button class="chip ${!f?'on':''}" onclick="UI.troCat='';render()">Todas</button>${TCATS.map(([k,n])=>`<button class="chip ${f===k?'on':''}" onclick="UI.troCat='${k}';render()">${n} <span class="mut">${all.filter(t=>t.cat===k&&TRO.earned[t.id]).length}/${all.filter(t=>t.cat===k).length}</span></button>`).join('')}</div>
+    <div class="tro-grid">${xs.map(trophyCard).join('')||'<div class="empty">Nada aqui.</div>'}</div>
+    <p class="mut small" style="margin-top:12px">Os troféus antigos foram calculados com o histórico que você já tinha. Treinos sem duração registrada usam uma duração estimada (séries × descanso). XP: treino ${XP.workout} + ${XP.set} por série · recorde ${XP.pr} · dieta cumprida ${XP.dietOk} (meio ${XP.dietMeio}) · medição ${XP.meas} · desafio ${XP.chal} · troféus ${TIERS.map(t=>t.xp).join('/')}.</p></div>`}
+
 /* ============ Exercícios ============ */
 function usedIn(exId){const r=[];S.programs.forEach(p=>p.days.forEach(d=>{if(d.items.some(i=>i.exId===exId))r.push((S.programs.length>1?p.name+' · ':'')+d.name.split('—')[0].trim())}));return r}
 function exFiltered(){
@@ -1869,7 +2235,7 @@ function vPerfil(){
      <div class="goal2">
       <div><div class="g2h"><b>1RM estimado</b><button class="btn sm ghost" onclick="A.goalAdd()">+ Meta</button></div>
        <p class="mut small">Calculado a partir das suas séries (carga × repetições), mesmo sem testar a carga máxima.</p>
-       ${S.goals.map(g=>{const cur=Math.max(bestE1rm(g.exId),+g.base||0);const pc=g.target?Math.min(100,cur/g.target*100):0;return `<div class="gl">
+       ${S.goals.map(g=>{const cur=bestE1rm(g.exId);const pc=g.target?Math.min(100,cur/g.target*100):0;return `<div class="gl">
         <div class="gl-r"><select onchange="A.goalEdit('${g.id}','exId',this.value)">${exOptions(g.exId)}</select><button class="btn sm danger icon" onclick="A.goalDel('${g.id}')">✕</button></div>
         <div class="gl-r"><span class="gl-v">${cur?fmtN(cur,1)+' kg':'—'}</span><span class="mut small">de</span><input type="number" value="${g.target}" onchange="A.goalEdit('${g.id}','target',this.value)"><span class="mut small">kg</span><span class="sp"></span><b class="gl-p">${Math.round(pc)}%</b></div>
         <div class="bar" style="margin:0"><div class="tr"><div class="fl" style="width:${pc}%"></div></div></div></div>`}).join('')||'<div class="empty">Nenhuma meta.</div>'}</div>
@@ -1908,7 +2274,7 @@ function syncCardHTML(){
    <label class="f">Endereço do app no celular (GitHub Pages)<input value="${esc(c.mobileUrl||'')}" placeholder="https://seu-usuario.github.io/shape/" onchange="A.mobileUrl(this.value)"></label>
    ${link?`<div class="row"><button class="btn red" onclick="A.copyLink()">Copiar link para o celular</button><span class="mut small">Mande para você mesmo (WhatsApp, e-mail) e abra no celular.</span></div><div class="linkbox" id="mLink">${esc(link)}</div>`:'<p class="mut small">Depois de publicar o app no GitHub Pages, cole o endereço aqui para gerar o link de configuração.</p>'}`:''}`;
 }
-const VIEWS={inicio:vInicio,timer:vTimer,painel:vPainel,treinos:vTreinos,dieta:vDieta,graficos:vGraficos,ranking:vRanking,exercicios:vExercicios,programas:vProgramas,perfil:vPerfil};
+const VIEWS={inicio:vInicio,timer:vTimer,painel:vPainel,treinos:vTreinos,dieta:vDieta,graficos:vGraficos,ranking:vRanking,exercicios:vExercicios,programas:vProgramas,perfil:vPerfil,trofeus:vTrofeus,config:vConfig};
 
 /* ============ Modal / toast ============ */
 function showModal(h,wide){$('#modal').innerHTML=h;$('#modal').classList.toggle('wide',!!wide);$('#ov').classList.add('show')}
@@ -1928,7 +2294,7 @@ const A={
   setSet(ei,si,k,v){S.draft.entries[ei].sets[si][k]=num(v);
     if(k==='w'){S.draft.entries[ei].sets.forEach((s,j)=>{if(j>si&&!s.done&&(s.w===''||s.w==null))s.w=num(v)})}
     save();render()},
-  toggleSet(ei,si){const e=S.draft.entries[ei],s=e.sets[si];s.done=!s.done;
+  toggleSet(ei,si){const e=S.draft.entries[ei],s=e.sets[si];s.done=!s.done;if(s.done&&!S.draft.start&&!S.draft.fromLog&&S.draft.date===today()){S.draft.start=Date.now()}
     if(s.done&&s.r===''){const m=String(e.target||'').match(/\d+/g);if(m)s.r=+m[m.length-1]}
     if(IS_WEB&&s.done&&S.settings.autoRest!==false&&e.rest>0&&!(si===e.sets.length-1&&ei===S.draft.entries.length-1))A.tQuick(e.rest,true);
     save();render()},
@@ -1952,7 +2318,7 @@ const A={
   sessAddEx(){const id=$('#addExSel').value;if(!id)return;S.draft.entries.push({exId:id,rest:90,target:'8-12',sets:[0,1,2].map(()=>({w:lastWeight(id)??'',r:'',done:false}))});save();render()},
   sessNotes(v){S.draft.notes=v;save()},
   sessReset(){if(!confirm('Recarregar os exercícios do programa? Os dados não salvos desta sessão serão perdidos.'))return;S.draft=buildDraft(S.draft.date,S.draft.dayId);save();render()},
-  sessSave(){const before=rankAll().rs.map(r=>r.lvl);const D=clone(S.draft);delete D.fromLog;const ex=S.logs.find(l=>l.date===D.date);D.id=ex?ex.id:uid();
+  sessSave(){const before=rankAll().rs.map(r=>r.lvl);if(S.draft.start&&!S.draft.durSet){const m=Math.round((Date.now()-S.draft.start)/60000);if(m>=5)S.draft.dur=Math.min(240,m);S.draft.t0=new Date(S.draft.start).getHours()}const D=clone(S.draft);delete D.fromLog;delete D.start;const ex=S.logs.find(l=>l.date===D.date);D.id=ex?ex.id:uid();
     const day=findDay(D.dayId);D.dayName=day?day.name:'Treino livre';
     S.logs=S.logs.filter(l=>l.date!==D.date);S.logs.push(D);S.attendance[D.date]='fui';S.draft.fromLog=true;S.draft.id=D.id;S.draft.dayName=D.dayName;save();render();const up=rankAll().rs.filter((r,i)=>r.lvl>before[i]&&r.lvl>0);if(up.length)return toast(`⚡ Transformação! ${up.map(r=>r.L.label+': '+FORMS[r.lvl].n).join(' · ')}`,6000);const prs=prEvents().filter(e=>e.date===D.date);toast(prs.length?`Treino salvo. ${prs.length>1?prs.length+' novos recordes':'Novo recorde'}: ${exName(prs[0].exId)} ${fmtN(prs[0].w)} kg!`:'Treino salvo e dia marcado como “fui”.',prs.length?4500:2200)},
   openLog(id){const l=S.logs.find(x=>x.id===id);if(!l)return;S.draft=clone(l);S.draft.fromLog=true;save();render()},
