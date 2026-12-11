@@ -413,6 +413,10 @@ body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .fname.fedit{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}.fname.fedit:hover{color:var(--silver-hi)}
 @media (max-width:760px){.qm{padding:12px}.qm-g{grid-template-columns:repeat(2,minmax(0,1fr))}.qm-r select{flex:1 1 100%}}
 .expr{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.expr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.expr-k{font-family:var(--fh);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--silver-lo)}.expr input{width:86px}
+.tro-recent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.trr{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--tc) 45%,var(--line));background:radial-gradient(220px 100px at 0% 0%,color-mix(in srgb,var(--tc) 16%,transparent),transparent 70%),#131417}
+.trr .medal{flex:none;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--tc) 45%,transparent))}.trr-b{min-width:0}.trr-n{font-family:var(--fh);font-size:14.5px;color:var(--silver-hi);margin:2px 0;line-height:1.25}.trr-d{font-size:11.5px;color:var(--tc)}.trr .tro-k{color:var(--tc)}
+@media (max-width:1100px){.tro-recent{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:760px){.tro-recent{grid-template-columns:1fr}}
 /* Chart */
 .chart svg{display:block}
 .chart [data-c]{width:100%;overflow:hidden}
@@ -512,7 +516,7 @@ function seed(){
   ['Agachamento goblet','Quadríceps','Halteres',''],['Leg press 45°','Quadríceps','Máquina',''],['Hack squat','Quadríceps','Máquina',''],
   ['Cadeira extensora','Quadríceps','Máquina',''],['Agachamento búlgaro','Quadríceps','Halteres',''],['Afundo','Quadríceps','Halteres',''],
   ['Levantamento terra','Posterior','Barra','Barra sobre o meio do pé, coluna neutra. Empurre o chão. Se a lombar arredondar no vídeo, tire 5–10 kg.'],
-  ['Stiff (terra romeno)','Posterior','Barra',''],['Mesa flexora','Posterior','Máquina',''],['Cadeira flexora','Posterior','Máquina',''],['Bom dia','Posterior','Barra',''],
+  ['Stiff (terra romeno)','Posterior','Barra',''],['Mesa flexora','Posterior','Máquina',''],['Cadeira flexora','Posterior','Máquina',''],
   ['Elevação pélvica (hip thrust)','Glúteos','Barra',''],['Abdução na máquina','Glúteos','Máquina',''],['Glúteo na polia','Glúteos','Polia',''],
   ['Panturrilha em pé','Panturrilha','Máquina',''],['Panturrilha sentado','Panturrilha','Máquina',''],['Panturrilha no leg press','Panturrilha','Máquina',''],
   ['Esteira','Cardio','Máquina',''],['Bicicleta ergométrica','Cardio','Máquina',''],['Elíptico','Cardio','Máquina',''],['Escada','Cardio','Máquina',''],['Esporte / corrida','Cardio','—','']];
@@ -673,7 +677,7 @@ const EXTRA_PROGRAMS=[
  ['Força — básicos pesados',[
   ['Força — supino',[['Supino reto com barra',5,'3-5',240,85],['Supino inclinado com barra',3,'6',150,''],['Remada curvada com barra',4,'6',120,''],['Paralelas',3,'6-8',90,''],['Face pull',3,'15',60,'']]],
   ['Força — agachamento',[['Agachamento livre com barra',5,'3-5',240,70],['Box squat (agachamento no banco)',3,'5',180,''],['Leg press 45°',3,'8-10',120,''],['Mesa flexora',3,'8-10',60,''],['Abdominal na polia',3,'10',60,'']]],
-  ['Força — terra',[['Levantamento terra',5,'3',240,60],['Stiff (terra romeno)',3,'6',150,''],['Barra fixa',4,'5',150,''],['Bom dia',3,'8',90,''],['Farmer walk',3,'40 m',90,'']]],
+  ['Força — terra',[['Levantamento terra',5,'3',240,60],['Stiff (terra romeno)',3,'6',150,''],['Barra fixa',4,'5',150,''],['Farmer walk',3,'40 m',90,'']]],
   ['Força — desenvolvimento',[['Desenvolvimento militar com barra',5,'3-5',180,''],['Supino reto com halteres',3,'8',120,''],['Remada cavalinho',4,'6-8',120,''],['Elevação lateral com halteres',3,'12-15',60,''],['Rosca direta com barra',3,'6-8',60,'']]]]],
  ['Treino curto (45 min)',[
   ['Curto — superior',[['Supino reto com halteres',3,'8-10',90,''],['Puxada frente',3,'8-10',90,75],['Desenvolvimento com halteres sentado',3,'8-10',90,20],['Remada baixa na polia',3,'10-12',60,''],['Rosca martelo',2,'12',45,''],['Tríceps corda',2,'12',45,'']]],
@@ -700,6 +704,10 @@ function normalize(){const d=seed();let mig=false;for(const k of Object.keys(d))
     [['Supino reto com barra',100,1],['Agachamento no Smith',140,5],['Agachamento livre com barra',160,1],['Levantamento terra',180,1],['Desenvolvimento militar com barra',60,5],['Puxada frente',90,10]].forEach(([n,t,r])=>{const id=bn(n);if(id&&!S.goalsLift.some(g=>g.exId===id))S.goalsLift.push({id:uid(),exId:id,target:t,reps:r})});
     S.goalsV2=true;mig=true}
   {const dd=(arr,key)=>{const seen=new Set();return arr.filter(g=>{const k=key(g);if(seen.has(k))return false;seen.add(k);return true})};const n1=S.goals.length,n2=(S.goalsLift||[]).length;S.goals=dd(S.goals,g=>g.exId+'|'+g.target);if(S.goalsLift)S.goalsLift=dd(S.goalsLift,g=>g.exId+'|'+g.target+'|'+g.reps);if(S.goals.length!==n1||(S.goalsLift||[]).length!==n2)mig=true}
+  if(!S.exNoBomDia){const ids=S.exercises.filter(e=>e.name==='Bom dia').map(e=>e.id);const used=new Set();S.logs.forEach(l=>l.entries.forEach(e=>used.add(e.exId)));
+    const rm=ids.filter(id=>!used.has(id));if(rm.length){S.exercises=S.exercises.filter(e=>!rm.includes(e.id));(S.programs||[]).forEach(p=>(p.days||[]).forEach(d=>{d.items=(d.items||[]).filter(it=>!rm.includes(it.exId))}));
+      (S.goals||[]).splice(0,0);S.goals=(S.goals||[]).filter(g=>!rm.includes(g.exId));S.goalsLift=(S.goalsLift||[]).filter(g=>!rm.includes(g.exId));if(S.draft&&S.draft.entries)S.draft.entries=S.draft.entries.filter(e=>!rm.includes(e.exId))}
+    S.exNoBomDia=true;mig=true}
   if(!S.goalsFix3){(S.goals||[]).forEach(g=>{g.base=''});const bn=n=>(S.exercises.find(e=>e.name===n)||{}).id;S.goalsLift=S.goalsLift||[];
     [['Leg press 45°',350],['Remada curvada com barra',120],['Supino inclinado com halteres',36],['Levantamento terra sumô',180]].forEach(([n,t])=>{const id=bn(n);if(id&&!S.goals.some(g=>g.exId===id))S.goals.push({id:uid(),exId:id,target:t,base:''})});
     [['Supino reto com barra',90,5],['Leg press 45°',300,10],['Remada curvada com barra',95,6],['Supino inclinado com halteres',30,8],['Barra fixa',0,0]].forEach(([n,t,r])=>{const id=bn(n);if(id&&t&&!S.goalsLift.some(g=>g.exId===id&&+g.reps===r))S.goalsLift.push({id:uid(),exId:id,target:t,reps:r})});
@@ -2309,7 +2317,9 @@ function vTrofeus(){troCompute();const all=TROPHIES,got=all.filter(t=>TRO.earned
     <div class="tro-hmid"><div class="hc-k">Sala de troféus</div><div class="tro-ht">${got.length?`${got.length} conquistado${got.length>1?'s':''}`:'Nenhum troféu ainda'}</div>
      <div class="tro-tiers">${TIERS.map((T,i)=>`<span style="--tc:${T.c}"><i></i>${T.n} <b>${got.filter(t=>t.tier===i).length}</b>/${all.filter(t=>t.tier===i).length}</span>`).join('')}</div>${lvlHTML()}</div>
     <div class="tro-hside"><div class="hc-k">Mais perto de conquistar</div>${near.map(x=>`<div class="tro-near"><span>${esc(x.t.name)}</span><div class="nbar"><i style="width:${Math.round(x.p*100)}%;background:${TIERS[x.t.tier].c}"></i></div></div>`).join('')||'<div class="mut small">—</div>'}
-     ${recent.length?`<div class="hc-k" style="margin-top:12px">Últimos conquistados</div><div class="tro-rec">${recent.map(t=>`<span title="${esc(t.name)}">${medalSVG(t,34,false)}</span>`).join('')}</div>`:''}</div></div>
+     </div></div>
+   ${recent.length?`<div class="card" style="margin-top:18px"><h3>Troféus mais recentes <span class="r"><button class="btn sm ghost" onclick="UI.troShow='got';UI.troCat='';render()">Ver todos os conquistados</button></span></h3>
+    <div class="tro-recent">${got.slice().sort((a,b)=>TRO.earned[b.id]>TRO.earned[a.id]?1:TRO.earned[b.id]<TRO.earned[a.id]?-1:b.tier-a.tier).slice(0,8).map(t=>{const T=TIERS[t.tier];return `<div class="trr" style="--tc:${T.c};--tc2:${T.c2}">${medalSVG(t,54,false)}<div class="trr-b"><div class="tro-k">${T.n} · ${esc((TCATS.find(c=>c[0]===t.cat)||['',''])[1])}</div><div class="trr-n">${esc(t.name)}</div><div class="trr-d">${fmtD(TRO.earned[t.id])}${TRO.earned[t.id]===today()?' · hoje':''}</div></div></div>`}).join('')}</div></div>`:''}
    <div class="card" style="margin-top:18px"><h3>Desafios da semana</h3>${chalHTML()}</div>
    <div class="card" style="margin-top:18px"><h3>Todos os troféus <span class="r"><span class="seg"><button class="${sh==='all'?'on':''}" onclick="UI.troShow='all';render()">Todos</button><button class="${sh==='got'?'on':''}" onclick="UI.troShow='got';render()">Conquistados</button><button class="${sh==='todo'?'on':''}" onclick="UI.troShow='todo';render()">Faltando</button></span></span></h3>
     <div class="chips" style="margin-bottom:14px"><button class="chip ${!f?'on':''}" onclick="UI.troCat='';render()">Todas</button>${TCATS.map(([k,n])=>`<button class="chip ${f===k?'on':''}" onclick="UI.troCat='${k}';render()">${n} <span class="mut">${all.filter(t=>t.cat===k&&TRO.earned[t.id]).length}/${all.filter(t=>t.cat===k).length}</span></button>`).join('')}</div>
