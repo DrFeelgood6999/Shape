@@ -406,6 +406,12 @@ body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .pgoal{display:grid;grid-template-columns:1fr 1fr;gap:20px}.pgoal h4{margin:0 0 6px;font-family:var(--fh);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--silver-lo)}
 @media (max-width:1100px){.tro-hero{grid-template-columns:auto 1fr}.tro-hside{grid-column:1/-1}}
 @media (max-width:760px){.tro-hero{grid-template-columns:1fr;justify-items:start;padding:16px}.tro-ring,.tro-ring svg{width:120px;height:120px}.tro-ring b{font-size:32px}.chal{grid-template-columns:1fr}.pgoal{grid-template-columns:1fr}.tro-grid{grid-template-columns:1fr}#tpop{top:10px}.tp-in{min-width:0}}
+.qm{margin:14px 0 8px;padding:14px;border:1px dashed var(--line2);border-radius:14px;background:linear-gradient(180deg,rgba(224,24,45,.06),transparent)}
+.qm-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}.qm-h b{font-family:var(--fh);color:var(--silver-hi);font-size:14.5px}
+.qm-r{gap:8px;margin-bottom:10px}.qm-r select{flex:0 1 200px;min-width:0}
+.qm-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.qm-g input{width:100%}.qm-chip{font-size:12px}
+.fname.fedit{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}.fname.fedit:hover{color:var(--silver-hi)}
+@media (max-width:760px){.qm{padding:12px}.qm-g{grid-template-columns:repeat(2,minmax(0,1fr))}.qm-r select{flex:1 1 100%}}
 /* Chart */
 .chart svg{display:block}
 .chart [data-c]{width:100%;overflow:hidden}
@@ -1288,7 +1294,7 @@ function foodTableHTML(){
 }
 function itemRow(ctx,mi,ii,it){
   const m=itemMac(it),f=it.custom?null:foodById(it.foodId);
-  const sel=it.custom||!f?`<div class="fname">${esc(it.custom?it.custom.name:'(alimento removido do banco)')}</div>`
+  const sel=it.custom?`<button class="fname fedit" title="Editar nome e macros" onclick="A.qmOpen('${ctx}',${mi},${ii})">${esc(it.custom.name)} <span class="mut">✎</span></button>`:!f?`<div class="fname">(alimento removido do banco)</div>`
     :`<select class="fsel" title="Trocar por outro alimento do tipo ${esc(f.cat)}" onchange="A.fiSwap('${ctx}',${mi},${ii},this.value)"><optgroup label="${esc(f.cat)}">${foodsOfCat(f.cat).map(x=>`<option value="${x.id}" ${x.id===it.foodId?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup></select>`;
   const unit=it.custom?'porção':!f?'':f.unit==='un'?(f.label||'un').split(' (')[0]:f.unit;
   return `<div class="fi ${ctx==='d'&&it.eaten?'eat':''}">
@@ -1306,7 +1312,7 @@ function mealBlock(ctx,mi,m){
    <span class="sp"></span><span class="mut small">${ctx==='d'?`comido <b style="color:var(--silver-hi)">${fmtN(eat.kcal)}</b> de ${fmtN(tot.kcal)} kcal · ${fmtN(Math.round(eat.p))} de ${fmtN(Math.round(tot.p))} g prot.`:`${fmtN(tot.kcal)} kcal · ${fmtN(Math.round(tot.p))} P · ${fmtN(Math.round(tot.c))} C · ${fmtN(Math.round(tot.g))} G`}</span>
    ${ctx==='p'?`<button class="btn sm danger icon" title="Excluir refeição" onclick="A.mealDel('${m.id}')">✕</button>`:''}</div>
    ${m.items.map((it,ii)=>itemRow(ctx,mi,ii,it)).join('')||'<div class="mut small" style="padding:6px 4px">Sem alimentos.</div>'}
-   <div class="fadd"><input id="af-${ctx}-${mi}" list="foodList" placeholder="${ctx==='d'?'+ Comeu algo a mais? Busque no banco de alimentos':'+ Adicionar alimento do banco'}"><input id="aq-${ctx}-${mi}" type="number" min="0" placeholder="g / ml / un"><button class="btn sm ghost" onclick="A.fiAdd('${ctx}',${mi})">Adicionar</button><button class="btn sm ghost" title="Buscar no Open Food Facts" onclick="A.offOpen('${ctx}',${mi})">Buscar online</button></div></div>`;
+   <div class="fadd"><input id="af-${ctx}-${mi}" list="foodList" placeholder="${ctx==='d'?'+ Comeu algo a mais? Busque no banco de alimentos':'+ Adicionar alimento do banco'}"><input id="aq-${ctx}-${mi}" type="number" min="0" placeholder="g / ml / un"><button class="btn sm ghost" onclick="A.fiAdd('${ctx}',${mi})">Adicionar</button><button class="btn sm ghost" title="Buscar no Open Food Facts" onclick="A.offOpen('${ctx}',${mi})">Buscar online</button><button class="btn sm ghost" title="Digitar só os macros" onclick="A.qmOpen('${ctx}',${mi})">Só macros</button></div></div>`;
 }
 function vDieta(){
   const d=UI.dietDate,v=dayView(d),tt=dietTotals(d),dp=dayPlan(d),tg=dp.targets;
@@ -1334,6 +1340,7 @@ function vDieta(){
        ${edited?`<button class="btn sm ghost" title="Desfaz as trocas deste dia e volta ao plano original" onclick="A.dayReset()">Restaurar do plano</button>`:''}</div>
      <div class="row" style="margin:12px 0 6px"><span class="mut small">Cumpriu a dieta neste dia?</span><span class="sp"></span>${adhButtons(d)}</div>
      <div class="bars2">${bar('Calorias comidas',tt.kcal,tg.kcal,'kcal')}${bar('Proteína',tt.p,tg.p,'g')}${bar('Carboidrato',tt.c,tg.c,'g')}${bar('Gordura',tt.g,tg.g,'g')}</div>
+     ${quickMacrosHTML(d,v.meals)}
      <p class="mut small" style="margin:6px 0 4px">Marque ✓ em cada alimento que comeu. Na caixinha você troca por outro alimento do mesmo tipo (proteína por proteína, carboidrato por carboidrato...) e a quantidade é ajustada para manter as calorias; depois é só editar a quantidade que os macros acompanham. As mudanças valem só para este dia.</p>
      ${v.meals.map((m,mi)=>mealBlock('d',mi,m)).join('')}
    </div>
@@ -2261,6 +2268,30 @@ function vTrofeus(){troCompute();const all=TROPHIES,got=all.filter(t=>TRO.earned
     <div class="tro-grid">${xs.map(trophyCard).join('')||'<div class="empty">Nada aqui.</div>'}</div>
     <p class="mut small" style="margin-top:12px">Os troféus antigos foram calculados com o histórico que você já tinha. Treinos sem duração registrada usam uma duração estimada (séries × descanso). XP: treino ${XP.workout} + ${XP.set} por série · recorde ${XP.pr} · dieta cumprida ${XP.dietOk} (meio ${XP.dietMeio}) · medição ${XP.meas} · desafio ${XP.chal} · troféus ${TIERS.map(t=>t.xp).join('/')}.</p></div>`}
 
+/* ============ Lançar macros rápido ============ */
+const numIn=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)&&n>=0?n:0};
+function qmRecent(){const seen=new Set(),out=[];const push=c=>{if(!c||!c.name)return;const k=c.name.toLowerCase();if(seen.has(k))return;seen.add(k);out.push(c)};
+  Object.keys(S.dietLog||{}).sort().reverse().forEach(d=>{const l=S.dietLog[d];(l.meals||[]).forEach(m=>m.items.forEach(it=>{if(it.custom&&it.qm)push(it.custom)}))});return out.slice(0,8)}
+function qmDefMeal(d,meals){if(UI.qmMeal!=null&&UI.qmMeal<meals.length&&UI.qmDate===d)return UI.qmMeal;if(d!==today())return Math.max(0,meals.length-1);
+  const now=new Date(),hm=now.getHours()*60+now.getMinutes();let best=0;meals.forEach((m,i)=>{const [h,mm]=String(m.time||'0:0').split(':').map(Number);if(h*60+(mm||0)<=hm+45)best=i});return best}
+function qmFields(px,v){v=v||{};return `<div class="qm-g"><label class="f">kcal<input id="${px}K" type="number" inputmode="decimal" min="0" value="${v.kcal??''}" placeholder="auto" oninput="qmLive('${px}')"></label>
+  <label class="f">Proteína (g)<input id="${px}P" type="number" inputmode="decimal" min="0" value="${v.p??''}" oninput="qmLive('${px}')"></label>
+  <label class="f">Carbo (g)<input id="${px}C" type="number" inputmode="decimal" min="0" value="${v.c??''}" oninput="qmLive('${px}')"></label>
+  <label class="f">Gordura (g)<input id="${px}G" type="number" inputmode="decimal" min="0" value="${v.g??''}" oninput="qmLive('${px}')"></label></div>
+  <div class="mut small" id="${px}Live" style="margin-top:6px">${qmLiveTxt(v.kcal,v.p,v.c,v.g)}</div>`}
+function qmLiveTxt(k,p,c,g){p=numIn(p);c=numIn(c);g=numIn(g);const calc=Math.round(p*4+c*4+g*9);k=numIn(k);
+  if(!k&&!calc)return 'Preencha só o que souber. Se deixar as kcal em branco, o app calcula pelos macros (4 kcal por grama de proteína e carbo, 9 de gordura).';
+  return k?`${fmtN(k)} kcal${calc&&Math.abs(calc-k)>k*.15?` <span style="color:#e0a020">· pelos macros daria ${fmtN(calc)} kcal</span>`:''}`:`= <b style="color:var(--silver-hi)">${fmtN(calc)} kcal</b> calculadas pelos macros`}
+function qmLive(px){const el=$('#'+px+'Live');if(el)el.innerHTML=qmLiveTxt($('#'+px+'K').value,$('#'+px+'P').value,$('#'+px+'C').value,$('#'+px+'G').value);const k=$('#'+px+'K');if(k){const c=Math.round(numIn($('#'+px+'P').value)*4+numIn($('#'+px+'C').value)*4+numIn($('#'+px+'G').value)*9);k.placeholder=c?String(c):'auto'}}
+function qmRead(px){const p=numIn($('#'+px+'P').value),c=numIn($('#'+px+'C').value),g=numIn($('#'+px+'G').value);let k=numIn($('#'+px+'K').value);if(!k)k=Math.round(p*4+c*4+g*9);return{kcal:Math.round(k),p:+p.toFixed(1),c:+c.toFixed(1),g:+g.toFixed(1)}}
+function quickMacrosHTML(d,meals){const mi=qmDefMeal(d,meals),rec=qmRecent();
+  return `<div class="qm"><div class="qm-h"><b>Lançar macros rápido</b><span class="mut small">sem precisar escolher um alimento</span></div>
+   <div class="row qm-r"><input id="qmN" placeholder="O que foi? (opcional) Ex.: almoço no restaurante" style="flex:1 1 220px"><select id="qmM" onchange="UI.qmMeal=+this.value;UI.qmDate='${d}'">${meals.map((m,i)=>`<option value="${i}" ${i===mi?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
+   ${qmFields('qm')}
+   <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn red" onclick="A.qmAdd()">Adicionar como comido</button>
+    ${rec.length?`<span class="mut small" style="margin-left:4px">Recentes:</span>${rec.map((c,i)=>`<button class="chip qm-chip" title="${fmtN(c.kcal)} kcal · ${fmtN(c.p)} P · ${fmtN(c.c)} C · ${fmtN(c.g)} G" onclick="A.qmRec(${i})">${esc(c.name)} <span class="mut">${fmtN(c.kcal)}</span></button>`).join('')}`:''}</div></div>`}
+function qmItem(v,name,d){return{custom:{name:name||'Macros avulsos',...v},qty:1,qm:1,...(d?{eaten:true,extra:true}:{})}}
+
 /* ============ Exercícios ============ */
 function usedIn(exId){const r=[];S.programs.forEach(p=>p.days.forEach(d=>{if(d.items.some(i=>i.exId===exId))r.push((S.programs.length>1?p.name+' · ':'')+d.name.split('—')[0].trim())}));return r}
 function exFiltered(){
@@ -2461,6 +2492,16 @@ const A={
   fiSwap(ctx,mi,ii,v){const it=A.fiList(ctx)[mi].items[ii];const old=itemMac(it).kcal;const nf=foodById(v);if(!nf)return;it.foodId=v;
     if(nf.kcal>0&&old>0){let q=nf.unit==='un'?old/nf.kcal:old/nf.kcal*100;it.qty=nf.unit==='un'?Math.max(0.5,Math.round(q*2)/2):Math.max(5,Math.round(q/5)*5)}save();render()},
   fiQty(ctx,mi,ii,v){A.fiList(ctx)[mi].items[ii].qty=Math.max(0,+String(v).replace(',','.')||0);save();render()},
+  qmAdd(){const d=UI.dietDate,v=qmRead('qm');if(!v.kcal&&!v.p&&!v.c&&!v.g)return toast('Preencha as kcal ou pelo menos um macro.');const mi=+$('#qmM').value;
+    const meals=A.fiList('d');meals[mi].items.push(qmItem(v,$('#qmN').value.trim(),true));UI.qmMeal=mi;UI.qmDate=d;save();render();toast(`Adicionado em ${meals[mi].name}: ${fmtN(v.kcal)} kcal · ${fmtN(v.p)} P · ${fmtN(v.c)} C · ${fmtN(v.g)} G`)},
+  qmRec(i){const c=qmRecent()[i];if(!c)return;const mi=+$('#qmM').value;const meals=A.fiList('d');meals[mi].items.push(qmItem({kcal:c.kcal,p:c.p,c:c.c,g:c.g},c.name,true));UI.qmMeal=mi;UI.qmDate=UI.dietDate;save();render();toast(`${c.name} adicionado em ${meals[mi].name}.`)},
+  qmOpen(ctx,mi,ii){const meal=A.fiList(ctx)[mi];const it=ii!=null?meal.items[ii]:null;const c=it?it.custom:null;
+    showModal(`<h3>${it?'Editar macros':'Só macros'} · ${esc(meal.name)}</h3><label class="f">Nome<input id="mqN" value="${esc(c?c.name:'')}" placeholder="Ex.: lanche da padaria (opcional)"></label>
+     <div style="margin-top:10px">${qmFields('mq',c?{kcal:Math.round(c.p*4+c.c*4+c.g*9)===Math.round(c.kcal)?'':c.kcal,p:c.p,c:c.c,g:c.g}:{})}</div>${it?`<p class="mut small">Valores de 1 porção. A quantidade de porções continua na linha do alimento (agora: ${fmtN(+it.qty)}).</p>`:''}
+     <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn red" onclick="A.qmSave('${ctx}',${mi},${ii==null?'null':ii})">${it?'Salvar':ctx==='d'?'Adicionar como comido':'Adicionar ao plano'}</button></div>`);
+    setTimeout(()=>{const x=$('#mqP');if(x&&!it)x.focus()},60)},
+  qmSave(ctx,mi,ii){const v=qmRead('mq');if(!v.kcal&&!v.p&&!v.c&&!v.g)return toast('Preencha as kcal ou pelo menos um macro.');const name=$('#mqN').value.trim();const meal=A.fiList(ctx)[mi];
+    if(ii!=null){const it=meal.items[ii];it.custom={name:name||it.custom.name||'Macros avulsos',...v};it.qm=1}else meal.items.push(qmItem(v,name,ctx==='d'));closeModal();save();render();toast(ii!=null?'Macros atualizados.':'Macros adicionados.')},
   fiDel(ctx,mi,ii){A.fiList(ctx)[mi].items.splice(ii,1);save();render()},
   fiAdd(ctx,mi){const f=foodByName($(`#af-${ctx}-${mi}`).value);const q=+String($(`#aq-${ctx}-${mi}`).value).replace(',','.');if(!f)return toast('Escolha um alimento da lista do banco.');if(!q)return toast(f.unit==='un'?'Informe quantas unidades.':`Informe a quantidade em ${f.unit}.`);
     const it={foodId:f.id,qty:q};if(ctx==='d'){it.eaten=true;it.extra=true}A.fiList(ctx)[mi].items.push(it);save();render()},
