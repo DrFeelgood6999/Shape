@@ -811,8 +811,8 @@ function exHistory(exId){
 const lastOf=k=>{const ms=measSorted().filter(m=>m[k]!==''&&m[k]!=null);return ms.length?ms[ms.length-1]:null};
 function bestLift(exId,minR){let w=0,r=0,d='';sortedLogs().forEach(l=>l.entries.forEach(e=>{if(e.exId!==exId)return;let sets=e.sets.filter(x=>x.done&&x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null);if(!sets.length)sets=e.sets.filter(x=>x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null);
   sets.forEach(x=>{if(+x.r>=(minR||1)&&(+x.w>w||(+x.w===w&&+x.r>r))){w=+x.w;r=+x.r;d=l.date}})}));const pr=exManual(exId);if(pr&&+pr.w>0&&(+pr.r||1)>=(minR||1)&&(+pr.w>w||(+pr.w===w&&(+pr.r||1)>r))){w=+pr.w;r=+pr.r||1;d=pr.d||today()}return{w,r,d}}
-const exManual=exId=>{const e=exById(exId);return e&&e.pr&&(+e.pr.w>0||+e.pr.r>0)?e.pr:null};
-const bestE1rm=exId=>{const h=exHistory(exId);const pr=exManual(exId);const m=pr&&+pr.w>0?e1rm(pr.w,+pr.r||1):0;return Math.max(m,h.length?Math.max(...h.map(x=>x.e1rm)):0)};
+const exManual=exId=>{const e=exById(exId);return e&&e.pr&&+e.pr.r>0?e.pr:null};
+const bestE1rm=exId=>{const h=exHistory(exId);const pr=exManual(exId);const m=pr&&+pr.w>0?e1rm(pr.w,+pr.r):0;return Math.max(m,h.length?Math.max(...h.map(x=>x.e1rm)):0)};
 function lastWeight(exId){
   const ls=sortedLogs().reverse();
   for(const l of ls){const e=l.entries.find(e=>e.exId===exId);if(e){const ws=e.sets.map(s=>Number(s.w)).filter(w=>w>0);if(ws.length)return Math.max(...ws)}}
@@ -2234,7 +2234,7 @@ function troCompute(){
     if(mx>=0)up('form',d,mx);up('ssjCount',d,cnt);
   };
   const manApply=l=>l.entries.forEach(e=>{const nm=exN(e.exId);if(!nm)return;e.sets.forEach(s=>{if(!(+s.w>0)){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,l.date,mr[nm])}else{const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w;up('e1:'+nm,l.date,Math.round(exBest[e.exId]*10)/10);up('w1:'+nm,l.date,w1[nm])}})});
-  const man=S.exercises.filter(e=>e.pr&&(+e.pr.w>0||+e.pr.r>0)).map(e=>({date:e.pr.d||T0,man:1,entries:[{exId:e.id,sets:[{w:+e.pr.w||0,r:+e.pr.r||1,done:true}]}]}));
+  const man=S.exercises.filter(e=>e.pr&&+e.pr.r>0).map(e=>({date:e.pr.d||T0,man:1,entries:[{exId:e.id,sets:[{w:+e.pr.w||0,r:+e.pr.r||1,done:true}]}]}));
   const evs=logs.concat(man).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.man?1:0)-(y.man?1:0));
   evs.forEach(l=>{const d=l.date;if(l.man){manApply(l);formCalc(d);return}n++;up('workouts',d,n);let sv=0;
     l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;reps+=+s.r;if(!(+s.w>0)&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}});
@@ -2272,10 +2272,10 @@ function troCompute(){
   Object.values(chal).forEach(r=>r.forEach(c=>{if(c.done)xpEv.push([c.end>T0?T0:c.end,XP.chal])}));
   const earned={};const val=t=>{const a=ser[t.metric]||[];return a.length?a[a.length-1][1]:0};
   TROPHIES.filter(t=>t.metric!=='level').forEach(t=>{const a=ser[t.metric]||[];const h=a.find(p=>p[1]>=t.goal);if(h)earned[t.id]=h[0]});
-  const stored=(S.tro&&S.tro.e)||{};Object.entries(stored).forEach(([id,d])=>{if(!earned[id]&&TROPHIES.some(t=>t.id===id&&t.metric!=='level'))earned[id]=d});
+  
   TROPHIES.forEach(t=>{if(earned[t.id]&&t.metric!=='level')xpEv.push([earned[t.id],TIERS[t.tier].xp])});
   xpEv.sort((a,b)=>a[0]<b[0]?-1:1);let xp=0;xpEv.forEach(([d,v])=>{xp+=v;up('level',d,lvlOf(xp).lvl)});
-  TROPHIES.filter(t=>t.metric==='level').forEach(t=>{const a=ser.level||[];const h=a.find(p=>p[1]>=t.goal);if(h)earned[t.id]=h[0];else if(stored[t.id])earned[t.id]=stored[t.id]});
+  TROPHIES.filter(t=>t.metric==='level').forEach(t=>{const a=ser.level||[];const h=a.find(p=>p[1]>=t.goal);if(h)earned[t.id]=h[0];});
   TRO={ser,earned,val,xp,L:lvlOf(xp),chal,F};return TRO}
 function troProgress(t){if(!TRO)troCompute();if(t.metric==='span')return[Math.min(TRO.ser.spanNow||0,t.goal),t.goal];return[Math.min(TRO.val(t),t.goal),t.goal]}
 /* notificação */
@@ -2293,7 +2293,7 @@ let troT=null,troBusy=false;
 function troSched(){clearTimeout(troT);troT=setTimeout(troCheck,500)}
 function troCheck(){if(troBusy)return;troBusy=true;try{const prevL=TRO?TRO.L.lvl:null;troCompute();S.tro=S.tro||{};const st=S.tro.e||{};const first=!S.tro.init;const nw=TROPHIES.filter(t=>TRO.earned[t.id]&&!st[t.id]);
   const chDone=S.tro.ch||{};const newCh=[];Object.entries(TRO.chal).forEach(([wk,r])=>r.forEach(c=>{const k=wk+':'+c.id;if(c.done&&!chDone[k]){chDone[k]=1;newCh.push(c)}}));
-  if(nw.length||first||newCh.length){S.tro.e=Object.assign({},st,...nw.map(t=>({[t.id]:TRO.earned[t.id]})));S.tro.ch=chDone;S.tro.init=1;troBusy=true;save();
+  const gone=Object.keys(st).filter(id=>!TRO.earned[id]);if(nw.length||first||newCh.length||gone.length){S.tro.e=Object.assign({},...TROPHIES.filter(t=>TRO.earned[t.id]).map(t=>({[t.id]:TRO.earned[t.id]})));S.tro.ch=chDone;S.tro.init=1;troBusy=true;save();
     if(first){if(nw.length)setTimeout(()=>{toast(`🏆 Troféus ativados! Você já tinha conquistado ${nw.length} troféu${nw.length>1?'s':''} com o que treinou até aqui.`,6000);sfx('trophy')},600)}
     else{if(nw.length>3){const top=nw.slice().sort((a,b)=>b.tier-a.tier).slice(0,3);top.forEach(t=>trophyPop(t));setTimeout(()=>toast(`🏆 ${nw.length} troféus novos de uma vez! Veja todos na aba Troféus.`,6000),600)}else nw.forEach(t=>trophyPop(t));if(newCh.length&&!nw.length){sfx('chal');toast(`✅ Desafio da semana concluído: ${newCh.map(c=>c.name).join(' · ')} (+${XP.chal} XP)`,4500)}}
     if(UI.tab==='trofeus'||UI.tab==='inicio'||UI.tab==='painel')render()}
