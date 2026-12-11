@@ -412,6 +412,7 @@ body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .qm-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.qm-g input{width:100%}.qm-chip{font-size:12px}
 .fname.fedit{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}.fname.fedit:hover{color:var(--silver-hi)}
 @media (max-width:760px){.qm{padding:12px}.qm-g{grid-template-columns:repeat(2,minmax(0,1fr))}.qm-r select{flex:1 1 100%}}
+.expr{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.expr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}.expr-k{font-family:var(--fh);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--silver-lo)}.expr input{width:86px}
 /* Chart */
 .chart svg{display:block}
 .chart [data-c]{width:100%;overflow:hidden}
@@ -801,8 +802,9 @@ function exHistory(exId){
 }
 const lastOf=k=>{const ms=measSorted().filter(m=>m[k]!==''&&m[k]!=null);return ms.length?ms[ms.length-1]:null};
 function bestLift(exId,minR){let w=0,r=0,d='';sortedLogs().forEach(l=>l.entries.forEach(e=>{if(e.exId!==exId)return;let sets=e.sets.filter(x=>x.done&&x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null);if(!sets.length)sets=e.sets.filter(x=>x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null);
-  sets.forEach(x=>{if(+x.r>=(minR||1)&&(+x.w>w||(+x.w===w&&+x.r>r))){w=+x.w;r=+x.r;d=l.date}})}));return{w,r,d}}
-const bestE1rm=exId=>{const h=exHistory(exId);return h.length?Math.max(...h.map(x=>x.e1rm)):0};
+  sets.forEach(x=>{if(+x.r>=(minR||1)&&(+x.w>w||(+x.w===w&&+x.r>r))){w=+x.w;r=+x.r;d=l.date}})}));const pr=exManual(exId);if(pr&&+pr.w>0&&(+pr.r||1)>=(minR||1)&&(+pr.w>w||(+pr.w===w&&(+pr.r||1)>r))){w=+pr.w;r=+pr.r||1;d=pr.d||today()}return{w,r,d}}
+const exManual=exId=>{const e=exById(exId);return e&&e.pr&&(+e.pr.w>0||+e.pr.r>0)?e.pr:null};
+const bestE1rm=exId=>{const h=exHistory(exId);const pr=exManual(exId);const m=pr&&+pr.w>0?e1rm(pr.w,+pr.r||1):0;return Math.max(m,h.length?Math.max(...h.map(x=>x.e1rm)):0)};
 function lastWeight(exId){
   const ls=sortedLogs().reverse();
   for(const l of ls){const e=l.entries.find(e=>e.exId===exId);if(e){const ws=e.sets.map(s=>Number(s.w)).filter(w=>w>0);if(ws.length)return Math.max(...ws)}}
@@ -1806,7 +1808,7 @@ function rankStd(ex){const ex0=RANK_LIFTS.find(L=>L.name===ex.name);if(ex0)retur
   if(!rule[1])return null;
   return rule[1]==='r'?{name:ex.name,label:ex.name,type:'reps',t:RANK_R.map(k=>Math.max(k?1:0,Math.round(k*rule[2])))}:{name:ex.name,label:ex.name,type:'ratio',t:RANK_X.map(k=>+(k*rule[2]).toFixed(3))}}
 function bodyW(){const ms=measSorted().filter(m=>+m.peso>0);return ms.length?+ms[ms.length-1].peso:0}
-function maxReps(exId){let r=0;S.logs.forEach(l=>l.entries.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(s=>{if(s.r!==''&&s.r!=null&&(s.done||s.w===''||s.w==null||+s.w===0))r=Math.max(r,+s.r)})}));return r}
+function maxReps(exId){const pr=exManual(exId);let r=pr&&!(+pr.w>0)?+pr.r||0:0;S.logs.forEach(l=>l.entries.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(s=>{if(s.r!==''&&s.r!=null&&(s.done||s.w===''||s.w==null||+s.w===0))r=Math.max(r,+s.r)})}));return r}
 function rankEx(ex){const L=rankStd(ex);if(!L)return null;const bw=bodyW();
   const val=L.type==='reps'?maxReps(ex.id):bestE1rm(ex.id);if(!val||(L.type==='ratio'&&!bw))return{L,ex,val:0,lvl:-1,score:-1};
   const x=L.type==='reps'?val:val/bw;let lvl=0;L.t.forEach((th,i)=>{if(x>=th)lvl=i});const next=L.t[lvl+1];
@@ -2216,17 +2218,23 @@ function troCompute(){
   const logs=sortedLogs(),T0=today();const ser={};const up=(k,d,v)=>{const a=ser[k]||(ser[k]=[]);if(!a.length||v>a[a.length-1][1])a.push([d,v])};const flag=(k,d)=>up(k,d,1);
   const meas=measSorted();const bwAt=d=>{let w=0;meas.forEach(m=>{if(m.date<=d&&+m.peso>0)w=+m.peso});if(!w){const f=meas.find(m=>+m.peso>0);w=f?+f.peso:0}return w};
   const exBest={},w1={},mr={},months={},wkEx={};let consec=0;let n=0,vol=0,sets=0,reps=0,mins=0,prev=null;const weeks={};const exN=id=>(exById(id)||{}).name||'';const prByDate={};prEvents().forEach(e=>prByDate[e.date]=(prByDate[e.date]||0)+1);let prs=0;
-  logs.forEach(l=>{const d=l.date;n++;up('workouts',d,n);let sv=0;
-    l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;reps+=+s.r;if(!(+s.w>0)&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}});
-      if(nm){if(exBest[e.exId])up('e1:'+nm,d,Math.round(exBest[e.exId]*10)/10);if(w1[nm])up('w1:'+nm,d,w1[nm])}
-      if(e.subFor)flag('swap',d)});
-    vol+=sv;up('volume',d,+(vol/1000).toFixed(2));up('sessVol',d,+(sv/1000).toFixed(2));up('sets',d,sets);up('reps',d,reps);
-    const du=estDur(l);mins+=du;up('hours',d,+(mins/60).toFixed(1));up('longest',d,du);
+  const formCalc=d=>{
     const bw=bwAt(d);const sup=exBest[(S.exercises.find(e=>e.name==='Supino reto com barra')||{}).id]||0;if(bw&&sup)up('r:Supino reto com barra',d,+(sup/bw).toFixed(3));
     const big=['Supino reto com barra','Agachamento livre com barra','Levantamento terra'].map(nm=>exBest[(S.exercises.find(e=>e.name===nm)||{}).id]||0);
     const tot=big.reduce((a,b)=>a+b,0);up('total',d,Math.round(tot));
     let mx=-1,cnt=0,sum=0,k=0,c1=0,c3=0,c7=0;Object.entries(exBest).forEach(([id,v])=>{const ex=exById(id);if(!ex)return;const L=rankStd(ex);if(!L||L.type!=='ratio'||!bw)return;const x=v/bw;let lv=0;L.t.forEach((t,i)=>{if(x>=t)lv=i});const nx=L.t[lv+1];const fr=nx!=null?Math.min(.99,(x-L.t[lv])/(nx-L.t[lv])):0;mx=Math.max(mx,lv);if(lv>=2)cnt++;if(lv>=1)c1++;if(lv>=3)c3++;if(lv>=8)c7++;sum+=lv+fr;k++});up('kaiCount',d,c1);up('ss2Count',d,c3);up('uiCount',d,c7);{const sc=[];let nr=0;S.exercises.forEach(ex=>{const L=rankStd(ex);if(!L)return;nr++;let x=0;if(L.type==='ratio'){const v=exBest[ex.id];if(!v||!bw)return;x=v/bw}else{const v=mr[ex.name];if(!v)return;x=v}let lv=0;L.t.forEach((t,i)=>{if(x>=t)lv=i});const nx=L.t[lv+1];sc.push(lv+(nx!=null?Math.min(.99,(x-L.t[lv])/(nx-L.t[lv])):0))});const ps=plScore(sc,nr-sc.length);up('power',d,plOf(ps));if(sc.length)up('formAvg',d,Math.min(FORMS.length-1,Math.floor(ps)))}
     if(mx>=0)up('form',d,mx);up('ssjCount',d,cnt);
+  };
+  const manApply=l=>l.entries.forEach(e=>{const nm=exN(e.exId);if(!nm)return;e.sets.forEach(s=>{if(!(+s.w>0)){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,l.date,mr[nm])}else{const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w;up('e1:'+nm,l.date,Math.round(exBest[e.exId]*10)/10);up('w1:'+nm,l.date,w1[nm])}})});
+  const man=S.exercises.filter(e=>e.pr&&(+e.pr.w>0||+e.pr.r>0)).map(e=>({date:e.pr.d||T0,man:1,entries:[{exId:e.id,sets:[{w:+e.pr.w||0,r:+e.pr.r||1,done:true}]}]}));
+  const evs=logs.concat(man).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.man?1:0)-(y.man?1:0));
+  evs.forEach(l=>{const d=l.date;if(l.man){manApply(l);formCalc(d);return}n++;up('workouts',d,n);let sv=0;
+    l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;reps+=+s.r;if(!(+s.w>0)&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}});
+      if(nm){if(exBest[e.exId])up('e1:'+nm,d,Math.round(exBest[e.exId]*10)/10);if(w1[nm])up('w1:'+nm,d,w1[nm])}
+      if(e.subFor)flag('swap',d)});
+    vol+=sv;up('volume',d,+(vol/1000).toFixed(2));up('sessVol',d,+(sv/1000).toFixed(2));up('sets',d,sets);up('reps',d,reps);
+    const du=estDur(l);mins+=du;up('hours',d,+(mins/60).toFixed(1));up('longest',d,du);
+    formCalc(d);
     const p=prByDate[d]||0;prs+=p;up('prs',d,prs);up('prSess',d,p);
     const wd=parseD(d).getDay();if(wd===0)flag('sunday',d);if(wd===0&&logs.some(o=>o.date===addDays(d,-1)))flag('weekend',d);
     if(prev&&(parseD(d)-parseD(prev))/864e5>=14)flag('comeback',d);if(l.t0!=null){if(l.t0<7)flag('early',d);if(l.t0>=21)flag('night',d)}
@@ -2348,8 +2356,15 @@ function exListHTML(){
       <div class="mus"><b>${esc(mNames(m.p))}</b>${m.s.length?' · '+esc(mNames(m.s)):''}</div></div></div>
     ${e.notes?`<div class="tip">${esc(e.notes)}</div>`:''}
     ${u.length?`<div class="used">${u.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
-    <div class="acts" onclick="event.stopPropagation()"><button class="btn sm red" onclick="A.exAssign('${e.id}')">Atribuir a um dia</button><button class="btn sm ghost" onclick="A.exEdit('${e.id}')">Editar</button><a class="btn sm ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('como fazer '+e.name)}">Vídeo</a><button class="btn sm danger icon" onclick="A.exDel('${e.id}')">✕</button></div></div>`}).join('')}</div>`;
+    ${exPRHTML(e)}
+    <div class="acts" onclick="event.stopPropagation()"><button class="btn sm red" onclick="A.exAssign('${e.id}')">Atribuir a um dia</button><button class="btn sm ghost" onclick="A.exEdit('${e.id}')">Editar</button><button class="btn sm danger icon" onclick="A.exDel('${e.id}')">✕</button></div></div>`}).join('')}</div>`;
 }
+function exPRHTML(e){const L=rankStd(e);const pr=e.pr||{};const h=exHistory(e.id);const hb=h.length?Math.max(...h.map(x=>x.e1rm)):0;const hr=(()=>{let r=0;S.logs.forEach(l=>l.entries.forEach(x=>{if(x.exId===e.id)x.sets.forEach(s=>{if(s.r&&!(+s.w>0))r=Math.max(r,+s.r)})}));return r})();const rk=L?rankEx(e):null;const reps=L&&L.type==='reps';
+  return `<div class="expr" onclick="event.stopPropagation()"><div class="expr-r"><span class="expr-k">Seu máximo</span>
+   <input type="number" inputmode="decimal" min="0" step="0.5" placeholder="carga kg" value="${pr.w??''}" onchange="A.exPR('${e.id}','w',this.value)"><span class="mut">×</span>
+   <input type="number" inputmode="numeric" min="0" step="1" placeholder="reps" value="${pr.r??''}" onchange="A.exPR('${e.id}','r',this.value)">
+   ${rk&&rk.lvl>=0?`${formBadge(rk.lvl)}<span class="mut small">poder ${fmtPL(plOf(rk.score))}</span>`:L?'':'<span class="mut small">fora do ranking</span>'}</div>
+   <div class="mut small">${reps?(hr?`Nos treinos: ${hr} repetições seguidas`:'Sem registro nos treinos.')+' · aqui vale o máximo de repetições: deixe a carga em branco':(hb?`Nos treinos: 1RM estimado de ${fmtN(Math.round(hb))} kg`:'Sem registro nos treinos.')}${pr.d&&(+pr.w>0||+pr.r>0)?` · informado em ${fmtD(pr.d)}`:''}</div></div>`}
 function figState(){if(UI.exSel&&exById(UI.exSel))return musclesOf(exById(UI.exSel));if(UI.exMuscle)return{hl:[UI.exMuscle]};if(UI.exGroup)return{hl:Object.keys(MUSC).filter(k=>MUSC[k][1]===UI.exGroup)};return{}}
 function figInfo(){
   if(UI.exSel&&exById(UI.exSel)){const e=exById(UI.exSel),m=musclesOf(e);return `<div style="font-family:var(--fh);font-size:17px;color:var(--silver-hi)">${esc(e.name)}</div>
@@ -2633,6 +2648,7 @@ const A={
     save();scanStop();closeModal();render();toast(`${f.name} adicionado${OFF.ctx?'':' ao banco de alimentos'}.`)},
   troRev(id,v){S.tro=S.tro||{};S.tro.rev=Object.assign({},S.tro.rev||{},{[id]:v?1:0});if(!v)delete S.tro.rev[id];save();render()},
   mtog(k,el){UI.mo=UI.mo||{};UI.mo[k]=!UI.mo[k];el.closest('.card').classList.toggle('open',UI.mo[k])},
+  exPR(id,k,v){const e=exById(id);if(!e)return;const before=rankAll().power;const n=v===''?'':Math.max(0,+String(v).replace(',','.')||0);e.pr=Object.assign({},e.pr||{},{[k]:n,d:today()});if(!(+e.pr.w>0)&&!(+e.pr.r>0))delete e.pr;save();$('#exList').innerHTML=exListHTML();const after=rankAll().power;if(after!==before)toast(`Poder de luta: ${fmtPL(before)} → ${fmtPL(after)}`,3500)},
   // exercícios
   exGroup(g){UI.exGroup=UI.exGroup===g?'':g;UI.exMuscle='';UI.exSel=null;render()},
   exMuscle(m){UI.exMuscle=UI.exMuscle===m?'':m;UI.exSel=null;UI.exGroup='';render()},
