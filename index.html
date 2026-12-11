@@ -333,7 +333,7 @@ table.nut td{padding:6px 8px}table.nut tr.ng td{background:#101114;color:var(--s
 .rk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:linear-gradient(180deg,color-mix(in srgb,var(--fc) 9%,#15161a),#121316)}
 .rk-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.rk-h b{font-family:var(--fh);font-size:15px;color:var(--silver-hi)}
 .rk-v{font-size:13px;color:var(--silver);margin:6px 0}.rk-n{font-size:11.5px;color:var(--mut)}.rk-n b{color:var(--silver-hi)}
-.rk-bar{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:6px 0}.rk-bar i{height:7px;border-radius:3px;background:#24272c;position:relative;overflow:hidden}
+.rk-p{color:var(--mut);font-size:12px}.rk-bar{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:6px 0}.rk-bar i{height:7px;border-radius:3px;background:#24272c;position:relative;overflow:hidden}
 .rk-bar i.on{background:var(--c);opacity:.85}.rk-bar i.cur{outline:1px solid var(--c)}.rk-bar u{position:absolute;left:0;top:0;bottom:0;background:var(--c);text-decoration:none}
 .rk-tab{margin-top:14px}.rk-tab summary{cursor:pointer;color:var(--silver);font-size:13px}.rk-tab table{margin-top:10px}
 @media (max-width:760px){html,body{overflow-x:hidden;max-width:100vw}.view{overflow-x:hidden}.cols.dcols .card{min-width:0;max-width:100%;width:100%}.cols.dcols input[type=date]{min-width:0;flex:1 1 140px}.cols.dcols .card h3{flex-wrap:wrap;row-gap:8px}.cols.dcols .card h3 .r{flex-wrap:wrap;gap:6px;margin-left:0}table.ft,table.ft tbody{display:block}table.ft tr:first-child{display:none}table.ft tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}table.ft td{padding:0!important;border:0!important;min-width:0}table.ft td:nth-child(1){grid-column:1/4}table.ft td:nth-child(8){grid-column:4/5;grid-row:1;text-align:right}table.ft td:nth-child(2){grid-column:1/3}table.ft td:nth-child(3){grid-column:3/5}table.ft td:nth-child(3) select{width:100%!important}table.ft td:nth-child(n+4):nth-child(-n+7)::before{display:block;font-size:10.5px;color:var(--mut);margin-bottom:2px;letter-spacing:.06em}table.ft td:nth-child(4)::before{content:'kcal'}table.ft td:nth-child(5)::before{content:'Proteína'}table.ft td:nth-child(6)::before{content:'Carbo'}table.ft td:nth-child(7)::before{content:'Gordura'}#foodTbl{max-height:none!important}.cols.dcols select,.cols.dcols input{max-width:100%}.cols.dcols label.f{min-width:0;max-width:100%}.mcol>h3{cursor:pointer;margin-bottom:0}.mcol>h3::after{content:'';width:9px;height:9px;border-right:2px solid var(--silver-lo);border-bottom:2px solid var(--silver-lo);transform:rotate(45deg);margin:-4px 2px 0 auto;flex:none;transition:transform .2s}.mcol.open>h3{margin-bottom:12px}.mcol.open>h3::after{transform:rotate(225deg);margin-top:4px}.mcol:not(.open)>*:not(h3){display:none!important}.mcol:not(.open)>h3 .r{display:none}.cols.dcols>.col{display:contents}.cols.dcols .card{margin-bottom:18px}.dside>.card{order:2}.dside>.card.dcal{order:0}.dmain>*{order:1}.libimg{width:76px;height:60px}.rk-form{font-size:26px}.rk-pl{text-align:left}}
@@ -1768,15 +1768,15 @@ async function scanStart(){
 function scanStop(){if(UI.scanStream){UI.scanStream.getTracks().forEach(t=>t.stop());UI.scanStream=null}const b=$('#scanBox');if(b)b.innerHTML=''}
 
 /* ============ Ranking de força (transformações) ============ */
-const FORMS=[{n:'Base',c:'#9aa0a8'},{n:'Kaioken',c:'#ff3b3b'},{n:'Super Saiyajin',c:'#f5c542'},{n:'Super Saiyajin 2',c:'#ffd84d'},{n:'Super Saiyajin 3',c:'#f0a92e'},{n:'Super Saiyajin God',c:'#ff2d55'},{n:'Super Saiyajin Blue',c:'#3fb6ff'},{n:'Ultra Instinto',c:'#e6edf5'}];
+const FORMS=[{n:'Base',c:'#9aa0a8'},{n:'Kaioken',c:'#ff3b3b'},{n:'Super Saiyajin',c:'#f5c542'},{n:'Super Saiyajin 2',c:'#ffd84d'},{n:'Super Saiyajin 3',c:'#f0a92e'},{n:'Super Saiyajin 4',c:'#d9482f'},{n:'Super Saiyajin God',c:'#ff2d55'},{n:'Super Saiyajin Blue',c:'#3fb6ff'},{n:'Ultra Instinto',c:'#e6edf5'}];
 const RANK_LIFTS=[
- {name:'Supino reto com barra',label:'Supino',type:'ratio',t:[0,.75,1,1.25,1.5,1.75,2,2.25]},
- {name:'Agachamento livre com barra',label:'Agachamento',type:'ratio',t:[0,1,1.5,1.75,2,2.5,2.75,3]},
- {name:'Levantamento terra',label:'Levantamento terra',type:'ratio',t:[0,1.25,1.75,2,2.25,2.75,3,3.25]},
- {name:'Agachamento frontal',label:'Agachamento frontal',type:'ratio',t:[0,.75,1.125,1.375,1.625,1.9,2.15,2.4]},
- {name:'Desenvolvimento militar com barra',label:'Desenvolvimento',type:'ratio',t:[0,.45,.6,.75,.9,1.05,1.2,1.35]},
- {name:'Barra fixa',label:'Barra fixa',type:'reps',t:[0,3,5,10,15,20,25,30]},
- {name:'Flexão de braço',label:'Flexão',type:'reps',t:[0,10,20,30,40,50,60,75]}];
+ {name:'Supino reto com barra',label:'Supino',type:'ratio',t:[0,.75,1,1.25,1.5,1.65,1.8,2,2.25]},
+ {name:'Agachamento livre com barra',label:'Agachamento',type:'ratio',t:[0,1,1.5,1.75,2,2.25,2.5,2.75,3]},
+ {name:'Levantamento terra',label:'Levantamento terra',type:'ratio',t:[0,1.25,1.75,2,2.25,2.5,2.75,3,3.25]},
+ {name:'Agachamento frontal',label:'Agachamento frontal',type:'ratio',t:[0,.75,1.125,1.375,1.625,1.8,1.95,2.15,2.4]},
+ {name:'Desenvolvimento militar com barra',label:'Desenvolvimento',type:'ratio',t:[0,.45,.6,.75,.9,1,1.1,1.2,1.35]},
+ {name:'Barra fixa',label:'Barra fixa',type:'reps',t:[0,3,5,10,15,18,20,25,30]},
+ {name:'Flexão de braço',label:'Flexão',type:'reps',t:[0,10,20,30,40,45,50,60,75]}];
 /* padrão "Super Saiyajin" de cada exercício: múltiplo do peso corporal (1RM; halteres = peso de cada halter) ou repetições */
 const RANK_RULES=[
  [/prancha|farmer|dead bug/,null],[/burpee/,'r',20],
@@ -1786,7 +1786,7 @@ const RANK_RULES=[
  [/supino máquina|chest press/,'x',.9],[/supino pegada fechada/,'x',.85],
  [/crucifixo invertido com halteres/,'x',.1],[/crucifixo invertido/,'x',.35],[/crucifixo inclinado/,'x',.2],[/crucifixo com halteres/,'x',.22],[/peck deck/,'x',.6],[/crossover/,'x',.3],[/pullover/,'x',.3],
  [/pulldown/,'x',.45],[/puxada/,'x',.85],[/remada cavalinho/,'x',.8],[/remada curvada|remada no smith/,'x',.85],[/remada (serrote|unilateral)/,'x',.4],[/remada baixa|remada articulada/,'x',.8],
- [/encolhimento com barra/,'x',1.2],[/encolhimento com halteres/,'x',.45],[/remada alta/,'x',.5],[/face pull/,'x',.3],
+ [/encolhimento com barra/,'x',1.2],[/encolhimento com halteres/,'x',.45],[/remada alta/,'x',.5],[/face pull/,'x',.4],
  [/panturrilha no leg press/,'x',2],[/leg press unilateral/,'x',1.4],[/leg press/,'x',2.5],[/hack/,'x',1.5],[/agachamento no smith com pés/,'x',1.3],[/agachamento no smith|box squat/,'x',1.4],
  [/agachamento sumô/,'x',.5],[/agachamento goblet/,'x',.4],[/agachamento búlgaro/,'x',.3],[/afundo no smith/,'x',.8],[/afundo|passada|avanço|subida no banco/,'x',.3],
  [/cadeira extensora/,'x',1],[/cadeira adutora|abdução/,'x',.9],[/flexora em pé/,'x',.25],[/flexora/,'x',.7],[/stiff com halteres/,'x',.45],[/stiff/,'x',1.25],[/bom dia/,'x',.75],
@@ -1797,7 +1797,7 @@ const RANK_RULES=[
  [/rosca direta/,'x',.5],[/rosca com barra w/,'x',.45],[/rosca inversa/,'x',.35],[/rosca no banco scott|rosca concentrada|rosca inclinada/,'x',.17],[/rosca scott|rosca na polia/,'x',.4],[/rosca de punho/,'x',.25],[/rosca/,'x',.2],
  [/tríceps unilateral/,'x',.15],[/tríceps corda/,'x',.45],[/tríceps pulley/,'x',.5],[/tríceps na máquina/,'x',.6],[/tríceps testa/,'x',.4],[/tríceps francês/,'x',.3],[/tríceps coice/,'x',.12],
  [/abdominal na (máquina|polia)/,'x',.9]];
-const RANK_X=[0,.75,1,1.25,1.5,1.75,2,2.25],RANK_R=[0,.3,.5,1,1.5,2,2.5,3];
+const RANK_X=[0,.75,1,1.25,1.5,1.65,1.8,2,2.25],RANK_R=[0,.3,.5,1,1.5,1.75,2,2.5,3];
 const rankCache={key:'',map:{}};
 function rankStd(ex){const ex0=RANK_LIFTS.find(L=>L.name===ex.name);if(ex0)return{...ex0,label:ex.name,short:ex0.label};
   const n=ex.name.toLowerCase();let rule=RANK_RULES.find(([re])=>re.test(n));
@@ -1813,20 +1813,28 @@ function rankEx(ex){const L=rankStd(ex);if(!L)return null;const bw=bodyW();
   const frac=next!=null?Math.max(0,Math.min(1,(x-L.t[lvl])/(next-L.t[lvl]))):1;
   let need=0;if(next!=null){if(L.type==='reps')need=Math.max(1,Math.ceil(next-x));else{const kg=next*bw-val,st=next*bw<25?1:2.5;need=Math.max(st,Math.ceil(kg/st)*st)}}
   return{L,ex,val,x,lvl,frac,need,next,score:lvl+Math.min(.99,frac)}}
+/* Poder de luta: escala inspirada nos poderes de Dragon Ball (início de cada forma) */
+const PL_ANCH=[10,16e3,150e6,120e9,400e9,1.5e12,8e12,60e12,1e15,5e15];
+const PL_BASE_SCORE=.5,PL_BASE_W=.15;
+function plOf(score){score=Math.max(0,Math.min(PL_ANCH.length-1.001,score));const i=Math.floor(score),f=score-i;return Math.round(Math.exp(Math.log(PL_ANCH[i])+(Math.log(PL_ANCH[i+1])-Math.log(PL_ANCH[i]))*f))}
+function plScore(scores,nNo){const w=scores.length+nNo*PL_BASE_W;return w?(scores.reduce((a,b)=>a+b,0)+nNo*PL_BASE_W*PL_BASE_SCORE)/w:0}
+function fmtPL(v){if(v<1e4)return fmtN(v);const U=[[1e15,'quatrilhão','quatrilhões'],[1e12,'trilhão','trilhões'],[1e9,'bilhão','bilhões'],[1e6,'milhão','milhões'],[1e3,'mil','mil']];
+  for(const [d,s1,sp] of U)if(v>=d*.9995){const x=v/d,n=x<10?fmtN(Math.round(x*10)/10,x%1?1:0):fmtN(Math.round(x));return `${n} ${x<2&&d>1e3?s1:sp}`}return fmtN(v)}
 function rankAll(){const rs=S.exercises.map(rankEx).filter(Boolean);
   const main=rs.filter(r=>r.lvl>=0);const avg=main.length?main.reduce((a,r)=>a+r.score,0)/main.length:0;
   const bw=bodyW();const big=['Supino reto com barra','Agachamento livre com barra','Levantamento terra'].map(n=>rs.find(r=>r.ex.name===n)).filter(r=>r&&r.val);
-  const power=bw?Math.round(big.reduce((a,r)=>a+r.val,0)/bw*1000):0;return{rs,overall:main.length?Math.floor(avg):-1,avg,power,bw,count:main.length}}
+  const plS=plScore(main.map(r=>r.score),rs.length-main.length);const power=plOf(plS);return{rs,overall:main.length?Math.floor(avg):-1,avg,power,plS,bw,count:main.length,noData:rs.length-main.length}}
 const formBadge=(lvl,big)=>lvl<0?'<span class="form none">Sem dados</span>':`<span class="form ${big?'big':''}" style="--fc:${FORMS[lvl].c}">${FORMS[lvl].n}</span>`;
 function rankCard(r){const lv=r.lvl,L=r.L;
   const valTxt=r.val?(L.type==='reps'?`${r.val} reps`:`${fmtN(r.val,1)} kg · ${fmtN(r.x,2)}× peso`):'—';
   const nx=lv>=0&&lv<FORMS.length-1?`faltam <b>${L.type==='reps'?r.need+' reps':fmtN(r.need,r.need%1?1:0)+' kg'}</b> para ${FORMS[lv+1].n}`:lv===FORMS.length-1?'Forma máxima alcançada':'Registre esse exercício para ganhar uma forma';
-  return `<div class="rk" style="--fc:${lv>=0?FORMS[lv].c:'#3a3e45'}"><div class="rk-h"><b>${esc(L.label)}</b>${formBadge(lv)}</div><div class="rk-v">${valTxt}</div>
+  return `<div class="rk" style="--fc:${lv>=0?FORMS[lv].c:'#3a3e45'}"><div class="rk-h"><b>${esc(L.label)}</b>${formBadge(lv)}</div><div class="rk-v">${valTxt}${lv>=0?` <span class="rk-p">· poder ${fmtPL(plOf(r.score))}</span>`:` <span class="rk-p">· poder básico ${fmtPL(plOf(PL_BASE_SCORE))}</span>`}</div>
    <div class="rk-bar">${FORMS.map((f,i)=>`<i class="${i<lv?'on':i===lv?'cur':''}" style="--c:${f.c}">${i===lv&&lv<FORMS.length-1?`<u style="width:${Math.round(r.frac*100)}%"></u>`:''}</i>`).join('')}</div>
    <div class="rk-n">${nx}</div></div>`}
 function rankTopHTML(R){return `<div class="rk-top" style="--fc:${R.overall>=0?FORMS[R.overall].c:'#5c636c'}"><div><div class="hc-k">Forma atual</div><div class="rk-form">${R.overall>=0?FORMS[R.overall].n:'Base'}</div>
    <div class="mut small">Média das suas formas em ${R.count} exercício${R.count===1?'':'s'} registrado${R.count===1?'':'s'} · peso corporal ${R.bw?fmtN(R.bw,1)+' kg':'—'}</div></div>
-   <div class="rk-pl"><div class="hc-k">Poder de luta</div><b>${fmtN(R.power)}</b><div class="mut small">(supino + agachamento + terra) ÷ peso × 1000</div></div></div>`}
+   <div class="rk-pl"><div class="hc-k">Poder de luta</div><b>${fmtPL(R.power)}</b><div class="mut small">${fmtN(R.power)} · ${R.count} exercícios com dados + ${R.noData} com pontuação básica</div><div class="mut small">nível de poder: ${plEra(R.power)}</div></div></div>`}
+function plEra(v){return v<100?'criança (Dragon Ball clássico)':v<16e3?'Saga Saiyajin':v<150e6?'Saga Freeza (Kaioken)':v<120e9?'Saga Cell':v<1.5e12?'Saga Majin Boo':v<8e12?'Dragon Ball GT':'Dragon Ball Super'}
 function rankHTML(){const R=rankAll();const sorted=R.rs.filter(r=>r.lvl>=0).sort((a,b)=>b.score-a.score);
   let top=sorted.slice(0,5);if(top.length<5)top=top.concat(R.rs.filter(r=>r.lvl<0&&RANK_LIFTS.some(L=>L.name===r.ex.name)).slice(0,5-top.length));
   return rankTopHTML(R)+`<div class="rk-grid six">${top.map(rankCard).join('')}
@@ -1842,7 +1850,7 @@ function vRanking(){const R=rankAll();const g=UI.rkGroup||'',so=UI.rkSort||'form
     <div class="chips" style="margin-bottom:14px"><button class="chip ${!g?'on':''}" onclick="UI.rkGroup='';render()">Todos</button>${groups.map(x=>`<button class="chip ${g===x?'on':''}" onclick="UI.rkGroup='${x}';render()">${x}</button>`).join('')}</div>
     <div class="rk-grid">${xs.map(rankCard).join('')||'<div class="empty">Nenhum exercício.</div>'}</div>
     <details class="rk-tab"><summary>Como as formas são calculadas</summary>${rankTableHTML(R.bw)}</details></div>`}
-function rankTableHTML(bw){return `<p class="mut small" style="margin-top:10px">Cada exercício tem um padrão de “Super Saiyajin” (nível intermediário), em múltiplos do seu peso corporal para exercícios com carga (1RM estimado; com halteres, o peso de cada halter) ou em repetições numa série para exercícios com o peso do corpo. As outras formas são proporções desse padrão: Kaioken 75%, Super Saiyajin 100%, SSJ2 125%, SSJ3 150%, God 175%, Blue 200% e Ultra Instinto 225% (no peso do corpo: 30%, 50%, 100%, 150%, 200%, 250% e 300%). Prancha, farmer walk e cardio não entram no ranking. Os exercícios principais seguem a sua tabela de referência:</p>
+function rankTableHTML(bw){return `<p class="mut small" style="margin-top:10px">Cada exercício tem um padrão de “Super Saiyajin” (nível intermediário), em múltiplos do seu peso corporal para exercícios com carga (1RM estimado; com halteres, o peso de cada halter) ou em repetições numa série para exercícios com o peso do corpo. As outras formas são proporções desse padrão: Kaioken 75%, Super Saiyajin 100%, SSJ2 125%, SSJ3 150%, SSJ4 165%, God 180%, Blue 200% e Ultra Instinto 225% (no peso do corpo: 30%, 50%, 100%, 150%, 175%, 200%, 250% e 300%). O poder de luta de cada exercício vai de 10 (Base) a 16 mil (Kaioken), 150 milhões (Super Saiyajin), 120 bilhões (SSJ2), 400 bilhões (SSJ3), 1,5 trilhão (SSJ4), 8 trilhões (God), 60 trilhões (Blue) e 1 quatrilhão (Ultra Instinto), crescendo dentro de cada forma. O seu poder de luta é a média de todos os exercícios: os que têm dados contam inteiros, e os sem dados entram com uma pontuação básica de peso pequeno, que sobe assim que você registra o exercício. Prancha, farmer walk e cardio não entram no ranking. Os exercícios principais seguem a sua tabela de referência:</p>
   <table class="t"><tr><th>Forma</th>${RANK_LIFTS.map(L=>`<th class="num">${L.label}</th>`).join('')}</tr>
   ${FORMS.map((f,i)=>`<tr><td>${formBadge(i)}</td>${RANK_LIFTS.map(L=>`<td class="num">${L.type==='reps'?L.t[i]+' reps':`${fmtN(L.t[i],2)}×${bw?`<div class="mut small">${fmtN(Math.round(L.t[i]*bw/2.5)*2.5)} kg</div>`:''}`}</td>`).join('')}</tr>`).join('')}</table>
   <p class="mut small">Classe C da sua tabela = Super Saiyajin · Classe B = Super Saiyajin 2 · Classe A = Super Saiyajin 3.</p>`}
@@ -1956,12 +1964,12 @@ T_('f_tot400','forca',2,'Total de 400','Supino + agachamento + terra somando 400
 T_('f_tot500','forca',3,'Total de 500','Supino + agachamento + terra somando 500 kg','total',500);
 T_('f_goal1','forca',2,'Meta batida','Bater uma das suas metas de força','goals',1);
 // Transformações (12)
-['Kaioken','Super Saiyajin','Super Saiyajin 2','Super Saiyajin 3','Super Saiyajin God','Super Saiyajin Blue','Ultra Instinto'].forEach((n,i)=>T_('t_f'+(i+1),'transf',[0,1,2,2,3,3,4][i],n,`Chegar à forma ${n} em qualquer exercício`,'form',i+1));
+[['t_f1','Kaioken',1,0],['t_f2','Super Saiyajin',2,1],['t_f3','Super Saiyajin 2',3,2],['t_f4','Super Saiyajin 3',4,2],['t_f8','Super Saiyajin 4',5,3],['t_f5','Super Saiyajin God',6,3],['t_f6','Super Saiyajin Blue',7,4],['t_f7','Ultra Instinto',8,4]].forEach(([id,n,lv,tr])=>T_(id,'transf',tr,n,`Chegar à forma ${n} em qualquer exercício`,'form',lv));
 T_('t_avg','transf',2,'Transformação completa','Forma atual (média) em Super Saiyajin','formAvg',2);
 T_('t_ssj5','transf',2,'Esquadrão dourado','5 exercícios em Super Saiyajin ou acima','ssjCount',5);
-T_('t_p2000','transf',1,'Poder de luta 2.000','Poder de luta de 2.000','power',2000);
-T_('t_p3000','transf',2,'Poder de luta 3.000','Poder de luta de 3.000','power',3000);
-T_('t_p4000','transf',3,'Poder de luta 4.000','Poder de luta de 4.000','power',4000);
+T_('t3_p8k','transf',0,'Mais de 8 mil!','Poder de luta acima de 8.000 (nível da Saga Saiyajin)','power',8000);
+T_('t3_p3m','transf',1,'Guerreiro de Namekusei','Poder de luta de 3 milhões (nível da Saga Freeza)','power',3e6);
+T_('t3_p150m','transf',2,'O despertar','Poder de luta de 150 milhões (o primeiro Super Saiyajin)','power',150e6);
 // Consistência (13)
 T_('c_w1','consist',0,'Primeiro treino','Registrar o primeiro treino','workouts',1);
 T_('c_w10','consist',0,'Pegando o ritmo','10 treinos registrados','workouts',10);
@@ -2072,8 +2080,7 @@ T_('t2_ss2x3','transf',2,'Trio elétrico','3 exercícios em Super Saiyajin 2 ou 
 T_('t2_ui3','transf',4,'Instinto dominado','3 exercícios em Ultra Instinto','uiCount',3);
 T_('t2_avg3','transf',3,'Média SSJ2','Forma atual (média) em Super Saiyajin 2','formAvg',3);
 T_('t2_avg4','transf',4,'Média SSJ3','Forma atual (média) em Super Saiyajin 3','formAvg',4);
-T_('t2_p2500','transf',1,'Poder de luta 2.500','Poder de luta de 2.500','power',2500);
-T_('t2_p5000','transf',4,'Poder de luta 5.000','Poder de luta de 5.000','power',5000);
+T_('t3_p60b','transf',3,'Poder total','Poder de luta de 60 bilhões (nível da Saga Cell)','power',60e9);
 // Consistência (13)
 T_('c2_w75','consist',2,'75 treinos','75 treinos registrados','workouts',75);
 T_('c2_w150','consist',3,'150 treinos','150 treinos registrados','workouts',150);
@@ -2184,8 +2191,8 @@ function troCompute(){
     const du=estDur(l);mins+=du;up('hours',d,+(mins/60).toFixed(1));up('longest',d,du);
     const bw=bwAt(d);const sup=exBest[(S.exercises.find(e=>e.name==='Supino reto com barra')||{}).id]||0;if(bw&&sup)up('r:Supino reto com barra',d,+(sup/bw).toFixed(3));
     const big=['Supino reto com barra','Agachamento livre com barra','Levantamento terra'].map(nm=>exBest[(S.exercises.find(e=>e.name===nm)||{}).id]||0);
-    const tot=big.reduce((a,b)=>a+b,0);up('total',d,Math.round(tot));if(bw)up('power',d,Math.round(tot/bw*1000));
-    let mx=-1,cnt=0,sum=0,k=0,c1=0,c3=0,c7=0;Object.entries(exBest).forEach(([id,v])=>{const ex=exById(id);if(!ex)return;const L=rankStd(ex);if(!L||L.type!=='ratio'||!bw)return;const x=v/bw;let lv=0;L.t.forEach((t,i)=>{if(x>=t)lv=i});const nx=L.t[lv+1];const fr=nx!=null?Math.min(.99,(x-L.t[lv])/(nx-L.t[lv])):0;mx=Math.max(mx,lv);if(lv>=2)cnt++;if(lv>=1)c1++;if(lv>=3)c3++;if(lv>=7)c7++;sum+=lv+fr;k++});up('kaiCount',d,c1);up('ss2Count',d,c3);up('uiCount',d,c7);
+    const tot=big.reduce((a,b)=>a+b,0);up('total',d,Math.round(tot));
+    let mx=-1,cnt=0,sum=0,k=0,c1=0,c3=0,c7=0;Object.entries(exBest).forEach(([id,v])=>{const ex=exById(id);if(!ex)return;const L=rankStd(ex);if(!L||L.type!=='ratio'||!bw)return;const x=v/bw;let lv=0;L.t.forEach((t,i)=>{if(x>=t)lv=i});const nx=L.t[lv+1];const fr=nx!=null?Math.min(.99,(x-L.t[lv])/(nx-L.t[lv])):0;mx=Math.max(mx,lv);if(lv>=2)cnt++;if(lv>=1)c1++;if(lv>=3)c3++;if(lv>=8)c7++;sum+=lv+fr;k++});up('kaiCount',d,c1);up('ss2Count',d,c3);up('uiCount',d,c7);{const sc=[];let nr=0;S.exercises.forEach(ex=>{const L=rankStd(ex);if(!L)return;nr++;let x=0;if(L.type==='ratio'){const v=exBest[ex.id];if(!v||!bw)return;x=v/bw}else{const v=mr[ex.name];if(!v)return;x=v}let lv=0;L.t.forEach((t,i)=>{if(x>=t)lv=i});const nx=L.t[lv+1];sc.push(lv+(nx!=null?Math.min(.99,(x-L.t[lv])/(nx-L.t[lv])):0))});up('power',d,plOf(plScore(sc,nr-sc.length)))}
     if(mx>=0)up('form',d,mx);up('ssjCount',d,cnt);if(k)up('formAvg',d,Math.floor(sum/k));
     const p=prByDate[d]||0;prs+=p;up('prs',d,prs);up('prSess',d,p);
     const wd=parseD(d).getDay();if(wd===0)flag('sunday',d);if(wd===0&&logs.some(o=>o.date===addDays(d,-1)))flag('weekend',d);
