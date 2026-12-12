@@ -2291,9 +2291,12 @@ function tqNext(){const it=TQ.shift();if(!it){TQbusy=false;return}TQbusy=true;co
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');sfx('trophy');vib([30,40,30,40,80]);setTimeout(()=>{el.classList.remove('show');setTimeout(tqNext,450)},4200)}
 let troT=null,troBusy=false;
 function troSched(){clearTimeout(troT);troT=setTimeout(troCheck,500)}
-function troCheck(){if(troBusy)return;troBusy=true;try{const prevL=TRO?TRO.L.lvl:null;troCompute();S.tro=S.tro||{};const st=S.tro.e||{};const first=!S.tro.init;const nw=TROPHIES.filter(t=>TRO.earned[t.id]&&!st[t.id]);
+let troWait=0;
+function troCheck(){if(troBusy)return;if(typeof clReady==='function'&&clReady()&&!CLOUD.lastSync&&CLOUD.state!=='offline'&&CLOUD.state!=='err'&&troWait<15){troWait++;clearTimeout(troT);troT=setTimeout(troCheck,1500);return}
+  troBusy=true;try{const prevL=TRO?TRO.L.lvl:null;troCompute();S.tro=S.tro||{};const st=S.tro.e||{};const first=!S.tro.init;let seedSeen=false;if(!S.tro.seen){S.tro.seen=Object.assign({},...(S.tro.init?Object.keys(TRO.earned).map(k=>({[k]:1})):[]));seedSeen=true}
+  const seen=S.tro.seen;const nw=TROPHIES.filter(t=>TRO.earned[t.id]&&!seen[t.id]);const nwSt=TROPHIES.filter(t=>TRO.earned[t.id]&&!st[t.id]);
   const chDone=S.tro.ch||{};const newCh=[];Object.entries(TRO.chal).forEach(([wk,r])=>r.forEach(c=>{const k=wk+':'+c.id;if(c.done&&!chDone[k]){chDone[k]=1;newCh.push(c)}}));
-  const gone=Object.keys(st).filter(id=>!TRO.earned[id]);if(nw.length||first||newCh.length||gone.length){S.tro.e=Object.assign({},...TROPHIES.filter(t=>TRO.earned[t.id]).map(t=>({[t.id]:TRO.earned[t.id]})));S.tro.ch=chDone;S.tro.init=1;troBusy=true;save();
+  const gone=Object.keys(st).filter(id=>!TRO.earned[id]);if(nw.length||nwSt.length||first||newCh.length||gone.length||seedSeen){S.tro.e=Object.assign({},...TROPHIES.filter(t=>TRO.earned[t.id]).map(t=>({[t.id]:TRO.earned[t.id]})));S.tro.seen=Object.assign({},seen,...nw.map(t=>({[t.id]:1})));S.tro.ch=chDone;S.tro.init=1;troBusy=true;save();
     if(first){if(nw.length)setTimeout(()=>{toast(`🏆 Troféus ativados! Você já tinha conquistado ${nw.length} troféu${nw.length>1?'s':''} com o que treinou até aqui.`,6000);sfx('trophy')},600)}
     else{if(nw.length>3){const top=nw.slice().sort((a,b)=>b.tier-a.tier).slice(0,3);top.forEach(t=>trophyPop(t));setTimeout(()=>toast(`🏆 ${nw.length} troféus novos de uma vez! Veja todos na aba Troféus.`,6000),600)}else nw.forEach(t=>trophyPop(t));if(newCh.length&&!nw.length){sfx('chal');toast(`✅ Desafio da semana concluído: ${newCh.map(c=>c.name).join(' · ')} (+${XP.chal} XP)`,4500)}}
     if(UI.tab==='trofeus'||UI.tab==='inicio'||UI.tab==='painel')render()}
