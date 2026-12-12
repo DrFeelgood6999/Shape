@@ -813,7 +813,7 @@ function defaultDayId(date){const p=activeProgram();return plannedDayId(date)||(
 const e1rm=(w,r)=>{w=Number(w);r=Number(r);if(!w||!r)return 0;return r===1?w:w*(1+r/30)};
 const sortedLogs=()=>S.logs.slice().sort((a,b)=>a.date<b.date?-1:1);
 function exHistory(exId){
-  const out=[];
+  const out=[];if(isTimed(exById(exId)))return out;
   sortedLogs().forEach(l=>l.entries.filter(e=>e.exId===exId).forEach(e=>{
     let sets=e.sets.filter(s=>s.done&&s.w!==''&&s.r!=='');
     if(!sets.length)sets=e.sets.filter(s=>s.w!==''&&s.r!=='');
@@ -1262,16 +1262,21 @@ function sessionHTML(){
    ${D.entries.length?'':'<div class="empty">Nenhum exercício nesta sessão. Adicione abaixo.</div>'}
    ${D.entries.map((e,ei)=>{const ex=exById(e.exId);const all=e.sets.length&&e.sets.every(s=>s.done);return `<div class="exblock ${all?'complete':''}"><div class="exwrap"><div class="exfig">${ex?figSVG(musclesOf(ex),{fibers:false,views:['front','back']}):''}</div><div style="flex:1;min-width:0">
      <div class="exhead"><span class="nm">${esc(exName(e.exId))}</span>${ex?`<span class="badge">${ex.group}</span>`:''}
-       <span class="mut small">alvo ${esc(e.target||'—')} reps · descanso ${fmtSec(e.rest)}</span>${e.sug&&e.sug.w!=null?`<span class="badge ${e.sug.up?'red':''}" title="${esc(e.sug.why)}">${e.sug.up?'▲ ':''}sugerido ${fmtN(e.sug.w)} kg</span>`:''}<span class="sp"></span>
+       <span class="mut small">alvo ${esc(e.target||'—')}${isTimed(ex)?'':' reps'} · descanso ${fmtSec(e.rest)}</span>${e.sug&&e.sug.w!=null?`<span class="badge ${e.sug.up?'red':''}" title="${esc(e.sug.why)}">${e.sug.up?'▲ ':''}sugerido ${fmtN(e.sug.w)} kg</span>`:''}<span class="sp"></span>
        ${IS_WEB?`<button class="btn sm ghost" onclick="A.tQuick(${e.rest||90})">⏱ ${fmtSec(e.rest||90)}</button>`:''}<button class="btn sm ghost" title="Trocar por um exercício equivalente" onclick="A.subOpen(${ei})">⇄ Trocar</button><button class="btn sm danger icon" title="Remover exercício da sessão" onclick="A.delEntry(${ei})">✕</button></div>
      ${e.subFor&&exById(e.subFor)?`<div class="mut small" style="margin:-2px 0 6px">Substituindo <b style="color:var(--silver)">${esc(exName(e.subFor))}</b></div>`:''}
      ${warmupFor(e,ex,ei)}${ghostLine(G[ei])}
-     <table class="t"><tr><th style="width:60px">Série</th><th>Carga (kg)</th><th>Reps</th><th>1RM est.</th><th style="width:60px">Feito</th></tr>
+     ${isTimed(ex)?`<table class="t"><tr><th style="width:60px">Série</th><th>Tempo</th><th>Carga extra (kg)</th><th>Recorde</th><th style="width:60px">Feito</th></tr>
+     ${e.sets.map((s,si)=>{const bt=bestTime(e.exId,D.date);return `<tr class="${s.done?'done':''}"><td>${si+1}</td>
+       <td><input type="text" inputmode="numeric" value="${fmtTime(s.t)}" placeholder="${esc(e.target||'ex.: 45 ou 1:30')}" onchange="A.setTime(${ei},${si},this.value)"></td>
+       <td><input type="number" step="0.5" min="0" value="${s.w}" placeholder="opcional" onchange="A.setSet(${ei},${si},'w',this.value)"></td>
+       <td class="mut">${+s.t?fmtTime(s.t)+(bt&&+s.t>bt?'<span class="badge red prb" title="Mais tempo que o seu melhor ('+fmtTime(bt)+')">PR</span>':'')+ghostDelta(s,G[ei],si):bt?'melhor '+fmtTime(bt):'—'}</td>
+       <td><button class="chk ${s.done?'on':''}" onclick="A.toggleSet(${ei},${si})">${s.done?'✓':''}</button></td></tr>`}).join('')}</table>`:`<table class="t"><tr><th style="width:60px">Série</th><th>Carga (kg)</th><th>Reps</th><th>1RM est.</th><th style="width:60px">Feito</th></tr>
      ${e.sets.map((s,si)=>`<tr class="${s.done?'done':''}"><td>${si+1}</td>
        <td><input type="number" step="0.5" min="0" value="${s.w}" onchange="A.setSet(${ei},${si},'w',this.value)"></td>
        <td><input type="number" step="1" min="0" value="${s.r}" placeholder="${esc(e.target||'')}" onchange="A.setSet(${ei},${si},'r',this.value)"></td>
        <td class="mut">${s.w!==''&&s.r!==''?fmtN(e1rm(s.w,s.r),1)+' kg'+((()=>{const pb=bestBefore(e.exId,D.date);return pb>0&&e1rm(s.w,s.r)>pb+0.05?'<span class="badge red prb" title="Acima do seu melhor 1RM anterior ('+fmtN(pb,1)+' kg)">PR</span>':''})())+ghostDelta(s,G[ei],si):'—'}</td>
-       <td><button class="chk ${s.done?'on':''}" onclick="A.toggleSet(${ei},${si})">${s.done?'✓':''}</button></td></tr>`).join('')}</table>
+       <td><button class="chk ${s.done?'on':''}" onclick="A.toggleSet(${ei},${si})">${s.done?'✓':''}</button></td></tr>`).join('')}</table>`}
      <div class="row" style="margin-top:8px"><button class="btn sm ghost" onclick="A.addSet(${ei})">+ Série</button><button class="btn sm ghost" onclick="A.delSet(${ei})">− Série</button></div>
    </div></div></div>`}).join('')}
    <div class="row" style="margin:6px 0 12px"><select id="addExSel" style="flex:1">${exOptions()}</select><button class="btn ghost" onclick="A.sessAddEx()">+ Exercício</button></div>
@@ -1459,7 +1464,7 @@ function workoutDoc(D){
   const mins=Math.round(D.entries.reduce((a,e)=>a+e.sets.length*((+e.rest||60)+45),0)/60);
   const figCss=[...document.styleSheets].flatMap(ss=>{try{return [...ss.cssRules].map(r=>r.cssText)}catch(e){return []}}).filter(t=>t.startsWith('.fig')).join('\n');
   const blocks=D.entries.map((e,i)=>{const ex=exById(e.exId),m=musclesOf(ex);const sg=e.sug&&e.sug.w!=null?e.sug.w:null;
-    const cells=e.sets.map((s,k)=>{const w=s.w!==''&&s.w!=null?fmtN(s.w)+' kg':'_____ kg';const r=s.r!==''&&s.r!=null?s.r:'____';return `<td><div class="sn">Série ${k+1}</div><div class="sv">${w} × ${r}${s.done?' <span class="ok">✓</span>':''}</div></td>`}).join('');
+    const cells=e.sets.map((s,k)=>{const w=s.w!==''&&s.w!=null?fmtN(s.w)+' kg':'_____ kg';const r=s.r!==''&&s.r!=null?s.r:'____';if(isTimed(ex))return `<td><div class="sn">Série ${k+1}</div><div class="sv">${+s.t?fmtTime(s.t):'____ s'}${+s.w>0?' + '+fmtN(s.w)+' kg':''}${s.done?' <span class="ok">✓</span>':''}</div></td>`;return `<td><div class="sn">Série ${k+1}</div><div class="sv">${w} × ${r}${s.done?' <span class="ok">✓</span>':''}</div></td>`}).join('');
     return `<div class="ex"><div class="exl"><div class="num">${i+1}</div>${ex?figSVG(m,{fibers:false,title:false,views:['front','back']}):''}</div>
       <div class="exr"><div class="exn">${esc(exName(e.exId))}</div>
       <div class="meta"><b>${e.sets.length} × ${esc(e.target||'—')}</b> reps · descanso ${fmtSec(e.rest)}${sg!=null?` · carga sugerida <b>${fmtN(sg)} kg</b>${e.sug.up?' ▲':''}`:''}</div>
@@ -2263,7 +2268,7 @@ function troCompute(){
   const man=S.exercises.filter(e=>e.pr&&+e.pr.r>0).map(e=>({date:e.pr.d||T0,man:1,entries:[{exId:e.id,sets:[{w:+e.pr.w||0,r:+e.pr.r||1,done:true}]}]}));
   const evs=logs.concat(man).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.man?1:0)-(y.man?1:0));
   evs.forEach(l=>{const d=l.date;if(l.man){manApply(l);formCalc(d);return}n++;up('workouts',d,n);let sv=0;
-    l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;reps+=+s.r;if(!(+s.w>0)&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}});
+    l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;if(+s.t){return}reps+=+s.r;if(!(+s.w>0)&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}});
       if(nm){if(exBest[e.exId])up('e1:'+nm,d,Math.round(exBest[e.exId]*10)/10);if(w1[nm])up('w1:'+nm,d,w1[nm])}
       if(e.subFor)flag('swap',d)});
     vol+=sv;up('volume',d,+(vol/1000).toFixed(2));up('sessVol',d,+(sv/1000).toFixed(2));up('sets',d,sets);up('reps',d,reps);
@@ -2380,6 +2385,11 @@ function quickMacrosHTML(d,meals){const mi=qmDefMeal(d,meals),rec=qmRecent();
     ${rec.length?`<span class="mut small" style="margin-left:4px">Recentes:</span>${rec.map((c,i)=>`<button class="chip qm-chip" title="${fmtN(c.kcal)} kcal · ${fmtN(c.p)} P · ${fmtN(c.c)} C · ${fmtN(c.g)} G" onclick="A.qmRec(${i})">${esc(c.name)} <span class="mut">${fmtN(c.kcal)}</span></button>`).join('')}`:''}</div></div>`}
 function qmItem(v,name,d){return{custom:{name:name||'Macros avulsos',...v},qty:1,qm:1,...(d?{eaten:true,extra:true}:{})}}
 
+/* ============ Exercícios por tempo (prancha) ============ */
+const isTimed=ex=>!!ex&&(ex.timed===true||(ex.timed!==false&&/prancha|isometri/i.test(ex.name||'')));
+function parseTime(v){v=String(v||'').trim().toLowerCase().replace(',','.');if(!v)return '';let m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];m=v.match(/^(\d+(?:\.\d+)?)\s*min/);if(m)return Math.round(+m[1]*60);m=v.match(/^(\d+)/);return m?+m[1]:''}
+const fmtTime=t=>{t=+t||0;if(!t)return '';return t<60?`${t} s`:`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+function bestTime(exId,before){let b=0;S.logs.forEach(l=>{if(before&&l.date>=before)return;l.entries.forEach(e=>{if(e.exId===exId)e.sets.forEach(s=>{if(s.done&&+s.t>b)b=+s.t})})});return b}
 /* ============ Aquecimento e fantasma ============ */
 function warmupFor(e,ex,ei){if(!ex)return '';const D=S.draft;const W=+(e.sug&&e.sug.w)||Math.max(0,...e.sets.map(s=>+s.w||0));if(!W||W<25)return '';
   const pm=(musclesOf(ex).p||[]);const before=new Set();D.entries.slice(0,ei).forEach(x=>{const xe=exById(x.exId);(musclesOf(xe).p||[]).forEach(m=>before.add(m))});if(pm.length&&pm.every(m=>before.has(m)))return '';
@@ -2390,8 +2400,9 @@ function ghostOf(exId,date,dayId){const ls=sortedLogs().filter(l=>l.date<date).r
   if(!pick)return null;const en=pick.entries.find(e=>e.exId===exId);const sets=en.sets.filter(s=>s.done&&s.r!==''&&s.r!=null);return sets.length?{date:pick.date,sets}:null}
 function ghostSession(D){const ls=sortedLogs().filter(l=>l.date<D.date).reverse();return ls.find(l=>l.dayId===D.dayId)||null}
 const volOf=l=>l.entries.reduce((a,e)=>a+e.sets.filter(s=>s.done).reduce((b,s)=>b+(+s.w||0)*(+s.r||0),0),0);
-function ghostLine(g){return g?`<div class="gh">👻 <b>Fantasma</b> <span class="mut">${fmtDM(g.date)}</span> ${g.sets.map(s=>`<span>${+s.w>0?fmtN(s.w)+'×':''}${s.r}</span>`).join('')}</div>`:''}
-function ghostDelta(s,g,si){if(!g||s.w===''||s.r===''||s.w==null||s.r==null)return '';const o=g.sets[si];if(!o)return '<span class="gd up" title="Série a mais que o fantasma">novo</span>';
+function ghostLine(g){return g?`<div class="gh">👻 <b>Fantasma</b> <span class="mut">${fmtDM(g.date)}</span> ${g.sets.map(s=>+s.t?`<span>${fmtTime(s.t)}${+s.w>0?' +'+fmtN(s.w)+' kg':''}</span>`:`<span>${+s.w>0?fmtN(s.w)+'×':''}${s.r}</span>`).join('')}</div>`:''}
+function ghostDelta(s,g,si){if(g&&+s.t){const o=g.sets[si];if(!o)return '<span class="gd up">novo</span>';const d=(+s.t)-(+o.t||0);return d?`<span class="gd ${d>0?'up':'dn'}" title="Tempo vs fantasma (${fmtTime(o.t)})">${d>0?'▲':'▼'}${Math.abs(d)} s</span>`:'<span class="gd eq">=</span>'}
+  if(!g||s.w===''||s.r===''||s.w==null||s.r==null)return '';const o=g.sets[si];if(!o)return '<span class="gd up" title="Série a mais que o fantasma">novo</span>';
   const a=+s.w>0?e1rm(s.w,s.r):+s.r,b=+o.w>0?e1rm(o.w,o.r):+o.r;const d=a-b;if(Math.abs(d)<.05)return '<span class="gd eq" title="Igual ao fantasma">=</span>';
   return `<span class="gd ${d>0?'up':'dn'}" title="1RM estimado vs fantasma (${+o.w>0?fmtN(o.w)+' kg × ':''}${o.r})">${d>0?'▲':'▼'}${fmtN(Math.abs(d),1)}</span>`}
 function ghostBar(D){const g=ghostSession(D);if(!g)return '';const now=volOf(D),gv=volOf(g);if(!gv)return '';const pc=now/gv;
@@ -2505,7 +2516,8 @@ function exListHTML(){
     ${exPRHTML(e)}
     <div class="acts" onclick="event.stopPropagation()"><button class="btn sm red" onclick="A.exAssign('${e.id}')">Atribuir a um dia</button><button class="btn sm ghost" onclick="A.exEdit('${e.id}')">Editar</button><button class="btn sm danger icon" onclick="A.exDel('${e.id}')">✕</button></div></div>`}).join('')}</div>`;
 }
-function exPRHTML(e){const L=rankStd(e);const pr=e.pr||{};const h=exHistory(e.id);const hb=h.length?Math.max(...h.map(x=>x.e1rm)):0;const hr=(()=>{let r=0;S.logs.forEach(l=>l.entries.forEach(x=>{if(x.exId===e.id)x.sets.forEach(s=>{if(s.r&&!(+s.w>0))r=Math.max(r,+s.r)})}));return r})();const rk=L?rankEx(e):null;const reps=L&&L.type==='reps';
+function exPRHTML(e){if(isTimed(e)){const pr=e.pr||{};const bt=bestTime(e.id);return `<div class="expr" onclick="event.stopPropagation()"><div class="expr-r"><span class="expr-k">Seu máximo</span><input type="text" inputmode="numeric" placeholder="tempo" value="${fmtTime(pr.t)}" onchange="A.exPRT('${e.id}',this.value)"><span class="mut small">fora do ranking</span></div><div class="mut small">${bt?'Nos treinos: '+fmtTime(bt):'Sem registro nos treinos.'} · digite em segundos (45) ou minutos (1:30)</div></div>`}
+  const L=rankStd(e);const pr=e.pr||{};const h=exHistory(e.id);const hb=h.length?Math.max(...h.map(x=>x.e1rm)):0;const hr=(()=>{let r=0;S.logs.forEach(l=>l.entries.forEach(x=>{if(x.exId===e.id)x.sets.forEach(s=>{if(s.r&&!(+s.w>0))r=Math.max(r,+s.r)})}));return r})();const rk=L?rankEx(e):null;const reps=L&&L.type==='reps';
   return `<div class="expr" onclick="event.stopPropagation()"><div class="expr-r"><span class="expr-k">Seu máximo</span>
    <input type="number" inputmode="decimal" min="0" step="0.5" placeholder="carga kg" value="${pr.w??''}" onchange="A.exPR('${e.id}','w',this.value)"><span class="mut">×</span>
    <input type="number" inputmode="numeric" min="0" step="1" placeholder="reps" value="${pr.r??''}" onchange="A.exPR('${e.id}','r',this.value)">
@@ -2644,6 +2656,7 @@ const A={
   // sessão
   sessDate(v){if(!v)return;openSession(v);UI.calMonth=v.slice(0,7);save();render()},
   sessDay(v){const log=S.logs.find(l=>l.date===S.draft.date&&l.dayId===v);if(log){S.draft=clone(log);S.draft.fromLog=true}else S.draft=buildDraft(S.draft.date,v);save();render()},
+  setTime(ei,si,v){const s=S.draft.entries[ei].sets[si];const t=parseTime(v);s.t=t;s.r=t?1:'';save();render()},
   setSet(ei,si,k,v){S.draft.entries[ei].sets[si][k]=num(v);
     if(k==='w'){S.draft.entries[ei].sets.forEach((s,j)=>{if(j>si&&!s.done&&(s.w===''||s.w==null))s.w=num(v)})}
     save();render()},
@@ -2794,6 +2807,7 @@ const A={
     save();scanStop();closeModal();render();toast(`${f.name} adicionado${OFF.ctx?'':' ao banco de alimentos'}.`)},
   troRev(id,v){S.tro=S.tro||{};S.tro.rev=Object.assign({},S.tro.rev||{},{[id]:v?1:0});if(!v)delete S.tro.rev[id];save();render()},
   mtog(k,el){UI.mo=UI.mo||{};UI.mo[k]=!UI.mo[k];el.closest('.card').classList.toggle('open',UI.mo[k])},
+  exPRT(id,v){const e=exById(id);if(!e)return;const t=parseTime(v);if(t){e.pr={t,d:today()}}else delete e.pr;save();$('#exList').innerHTML=exListHTML()},
   exPR(id,k,v){const e=exById(id);if(!e)return;const before=rankAll().power;const n=v===''?'':Math.max(0,+String(v).replace(',','.')||0);e.pr=Object.assign({},e.pr||{},{[k]:n,d:today()});if(!(+e.pr.w>0)&&!(+e.pr.r>0))delete e.pr;save();$('#exList').innerHTML=exListHTML();const after=rankAll().power;if(after!==before)toast(`Poder de luta: ${fmtPL(before)} → ${fmtPL(after)}`,3500)},
   cdAdd(){const t=$('#cdT').value,m=+$('#cdM').value,k=+String($('#cdK').value).replace(',','.')||0;if(!m)return toast('Informe a duração em minutos.');const kc=+$('#cdC').value||cardioKcal(t,m,k);
     (S.cardio=S.cardio||[]).push({id:uid(),date:$('#cdD').value||today(),type:t,min:m,km:k,kcal:Math.round(kc)});UI.cdType=t;save();render();toast(`${t} registrado: ${m} min · ${fmtN(kc)} kcal (+${XP.cardio} XP)`)},
