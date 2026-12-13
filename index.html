@@ -453,6 +453,10 @@ body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2c2f35;border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
 @media (max-width:1250px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:1/-1}.timerwrap{grid-template-columns:1fr}.cols{flex-direction:column}.cols>.col{flex:1 1 auto!important;width:100%}}
+.gr{display:grid;grid-template-columns:minmax(0,260px) 1fr;gap:16px;align-items:start}.gr img{width:100%;border-radius:12px;display:block;border:1px solid rgba(255,255,255,.08)}
+.gr-k{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:8px}.gr-v{font-weight:600;margin-top:2px}.gr-d{white-space:pre-wrap;font:inherit;font-weight:400;font-size:13px;line-height:1.45;margin:2px 0 0;max-height:190px;overflow:auto;background:rgba(255,255,255,.04);padding:8px 10px;border-radius:10px}
+.gr-big{font-size:26px;font-weight:800;color:var(--red)}.gr-steps{margin:14px 0 0;padding-left:20px;line-height:1.6}
+@media(max-width:700px){.gr{grid-template-columns:1fr}.gr img{max-width:240px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -1340,14 +1344,14 @@ function sessionHTML(){
      <label class="f" style="flex:0 0 auto">Início<input type="time" style="width:120px" value="${D.t0!=null?String(D.t0).padStart(2,'0')+':00':''}" onchange="S.draft.t0=this.value?+this.value.split(':')[0]:null;save()"></label>
      <span class="mut small" style="flex:1 1 200px">${D.start?'⏱ Cronometrando desde a primeira série marcada: a duração é salva junto com o treino.':'A duração conta para os troféus de tempo. Ela começa a contar sozinha quando você marca a primeira série de hoje.'}</span></div>
    <textarea placeholder="Observações do treino (como se sentiu, dores, recordes...)" onchange="A.sessNotes(this.value)">${esc(D.notes||'')}</textarea>
-   <div class="row end" style="margin-top:12px"><button class="btn ghost" onclick="A.pdfSession()">Exportar PDF</button><button class="btn ghost" onclick="A.shareSession()">⤴ Compartilhar</button><span class="sp"></span><button class="btn ghost" onclick="A.sessReset()">Recomeçar do programa</button><button class="btn red" onclick="A.sessSave()">Salvar treino</button></div>`;
+   <div class="row end" style="margin-top:12px"><button class="btn ghost" onclick="A.pdfSession()">Exportar PDF</button><button class="btn ghost" onclick="A.shareSession()">⤴ Compartilhar</button><button class="btn ghost" onclick="A.gymrats()">🐀 GymRats</button><span class="sp"></span><button class="btn ghost" onclick="A.sessReset()">Recomeçar do programa</button><button class="btn red" onclick="A.sessSave()">Salvar treino</button></div>`;
 }
 function historyHTML(){
   const ls=sortedLogs().reverse().slice(0,15);
   return `<h3>Histórico</h3>${ls.length?`<table class="t"><tr><th>Data</th><th>Treino</th><th class="num">Volume</th><th></th></tr>
    ${ls.map(l=>{const sets=l.entries.flatMap(e=>e.sets).filter(s=>s.done);const vol=sets.reduce((a,s)=>a+(+s.w||0)*(+s.r||0),0);
     return `<tr><td>${fmtDM(l.date)}</td><td>${esc(String(l.dayName).split('—')[0].trim())}</td><td class="num" style="white-space:nowrap">${fmtN(vol)} kg</td>
-     <td style="white-space:nowrap"><button class="btn sm ghost" onclick="A.openLog('${l.id}')">Abrir</button> <button class="btn sm ghost" onclick="A.pdfLog('${l.id}')">PDF</button> <button class="btn sm danger icon" onclick="A.delLog('${l.id}')">✕</button></td></tr>`}).join('')}</table>`
+     <td style="white-space:nowrap"><button class="btn sm ghost" onclick="A.openLog('${l.id}')">Abrir</button> <button class="btn sm ghost" onclick="A.pdfLog('${l.id}')">PDF</button> <button class="btn sm ghost" title="Compartilhar no GymRats" onclick="A.gymrats('${l.id}')">🐀 GymRats</button> <button class="btn sm danger icon" onclick="A.delLog('${l.id}')">✕</button></td></tr>`}).join('')}</table>`
    :'<div class="empty">Nenhum treino salvo ainda.</div>'}`;
 }
 function vTreinos(){
@@ -2548,9 +2552,40 @@ async function shareCard(o){const W=1080,H=1350,cv=document.createElement('canva
     c.fillStyle='#8d949c';c.font=`700 22px ${F}`;c.fillText(String(s[0]).toUpperCase(),x+28,yy+48);c.fillStyle='#f4f5f7';c.font=`800 52px ${F}`;c.fillText(String(s[1]),x+28,yy+112)});
   if(o.lines){let ly=Math.max(y+40+Math.ceil(st.length/2)*(bh+22)+30,y+40);c.font=`600 30px ${F}`;o.lines.slice(0,6).forEach(t=>{if(ly>H-160)return;c.fillStyle=ac;c.fillText('▸',70,ly);c.fillStyle='#d5d9de';ly=wrap(String(t),110,ly,W-190,44)+52})}
   c.fillStyle='rgba(255,255,255,.08)';c.fillRect(70,H-110,W-140,2);c.fillStyle='#8d949c';c.font=`600 26px ${F}`;c.fillText('Em busca do shape inexplicável',70,H-60);c.textAlign='right';c.fillStyle=ac;c.fillText(o.footer||'',W-70,H-60);c.textAlign='left';
-  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name=(o.file||'shape')+'.png';const file=new File([blob],name,{type:'image/png'});
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name=(o.file||'shape')+'.png';const file=new File([blob],name,{type:'image/png'});if(o.ret)return{blob,file,name};
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:o.title||'Shape Inexplicável'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const url=URL.createObjectURL(blob);showModal(`<h3>Card para compartilhar</h3><img src="${url}" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:14px"><div class="row" style="margin-top:14px"><span class="mut small">Baixe a imagem e mande no WhatsApp ou onde quiser.</span><span class="sp"></span><a class="btn red" style="text-decoration:none" href="${url}" download="${name}">Baixar imagem</a><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`)}
+/* ============ GymRats ============ */
+const fmtDurH=m=>{m=Math.round(+m||0);const h=Math.floor(m/60),r=m%60;return h?`${h}h${r?' '+String(r).padStart(2,'0')+'min':''}`:`${r} min`};
+function grLog(id){return id?S.logs.find(l=>l.id===id):S.draft}
+function grDur(l){if(+l.dur>0)return{m:+l.dur,est:false};if(l===S.draft&&l.start)return{m:Math.max(1,Math.round((Date.now()-l.start)/60000)),est:false};return{m:estDur(l),est:true}}
+function grData(l,m){const done=l.entries.filter(e=>e.sets.some(s=>s.done));const sets=done.flatMap(e=>e.sets.filter(s=>s.done));const vol=volOf(l);const prs=prEvents().filter(e=>e.date===l.date);
+  const title=String(l.dayName||'Treino').split('—')[0].trim()||'Treino';
+  const line=e=>{const ex=exById(e.exId),ss=e.sets.filter(s=>s.done),k=exKind(ex);
+    if(ex&&ex.group==='Cardio'&&k!=='creps'){const t=ss.reduce((a,s)=>a+(+s.t||0),0),km=ss.reduce((a,s)=>a+(+s.km||0),0);return `${exName(e.exId)}: ${t?fmtMin(t):ss.length+'x'}${km?(k==='cm'?' · '+Math.round(km*1000)+' m':' · '+fmtN(km,1)+' km'):''}`}
+    if(isTimed(ex)){const b=ss.reduce((a,s)=>Math.max(a,+s.t||0),0);return `${exName(e.exId)}: ${ss.length}x · até ${fmtTime(b)}`}
+    const b=ss.filter(s=>+s.w>0).sort((a,c)=>e1rm(c.w,c.r)-e1rm(a.w,a.r))[0];return `${exName(e.exId)}: ${ss.length}x${b?` · ${fmtN(b.w)} kg × ${b.r}`:` · até ${ss.reduce((a,s)=>Math.max(a,+s.r||0),0)} reps`}`};
+  const desc=[`⏱ ${fmtDurH(m)} de treino · ${sets.length} séries · ${fmtN(vol/1000,1)} t levantadas${prs.length?` · ${prs.length} recorde${prs.length>1?'s':''}`:''}`,'',...done.map(e=>'▸ '+line(e))].join('\n');
+  return{title,desc,sets:sets.length,vol,prs:prs.length,n:done.length,lines:done.map(line)}}
+async function grCard(l,m){const g=grData(l,m);return shareCard({ret:true,kicker:'Check-in de treino',title:g.title,date:fmtD(l.date),big:fmtDurH(m),bigSub:'de treino',color:look().acc,
+  stats:[['Séries',g.sets],['Exercícios',g.n],['Volume',fmtN(g.vol/1000,1)+' t'],['Recordes',g.prs]],lines:g.lines,footer:FORMS[Math.max(0,rankAll().overall)].n,file:'gymrats-'+l.date})}
+let GR=null;
+async function grOpen(id){const l=grLog(id);if(!l||!l.entries.some(e=>e.sets.some(s=>s.done)))return toast('Marque pelo menos uma série feita para compartilhar.',3500);
+  const d=grDur(l);GR={id,m:d.m,est:d.est};await grRender()}
+async function grRender(){const l=grLog(GR.id);const g=grData(l,GR.m);const c=await grCard(l,GR.m);GR.c=c;GR.g=g;if(GR.url)URL.revokeObjectURL(GR.url);GR.url=URL.createObjectURL(c.blob);
+  const canFile=!!(navigator.canShare&&navigator.canShare({files:[c.file]}));
+  showModal(`<h3>Compartilhar no GymRats</h3>
+   <div class="gr"><img src="${GR.url}" alt="Card do treino"><div class="gr-f">
+    <label class="f">Duração do treino (min)<input type="number" min="1" max="600" value="${GR.m}" onchange="A.grDur(this.value)"></label>
+    <div class="mut small" style="margin:-4px 0 10px">${GR.est?'⚠ Estimada pelas séries e descansos. Corrija se quiser: o valor fica salvo no treino.':'Medida pelo app.'}</div>
+    <div class="gr-k">Título</div><div class="gr-v">${esc(g.title)}</div>
+    <div class="gr-k">Descrição</div><pre class="gr-v gr-d">${esc(g.desc)}</pre>
+    <div class="gr-k">Duração no GymRats</div><div class="gr-v gr-big">${fmtDurH(GR.m)}</div>
+   </div></div>
+   <ol class="small gr-steps"><li>Toque em <b>${canFile?'Enviar para o GymRats':'Baixar imagem'}</b>: o título e a descrição são copiados juntos.</li><li>No GymRats, toque no <b>+</b> do grupo e escolha a imagem${canFile?' (ou escolha o GymRats na lista de compartilhamento, se ele aparecer)':''}.</li><li>Cole o título e a descrição e coloque <b>${GR.m} min</b> em Duração.</li></ol>
+   <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn ghost" onclick="A.grCopy()">Copiar texto</button><span class="sp"></span><button class="btn ghost" onclick="closeModal()">Fechar</button>
+    ${canFile?`<button class="btn red" onclick="A.grSend()">Enviar para o GymRats</button>`:`<a class="btn red" style="text-decoration:none" href="${GR.url}" download="${GR.c.name}" onclick="A.grCopy(1)">Baixar imagem</a>`}</div>`)}
+async function grClip(){const t=GR.g.title+'\n\n'+GR.g.desc;try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(_){return false}}}
 /* ============ Lembretes (calendário) ============ */
 function icsEsc(t){return String(t).replace(/[,;\\]/g,m=>'\\'+m).replace(/\n/g,'\\n')}
 function icsBuild(R){const now=new Date(),st=now.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';const BY=['SU','MO','TU','WE','TH','FR','SA'];const ev=[];let n=0;
@@ -2905,6 +2940,10 @@ const A={
     (S.cardio=S.cardio||[]).push({id:uid(),date:$('#cdD').value||today(),type:t,min:m,km:k,kcal:Math.round(kc)});UI.cdType=t;save();render();toast(`${t} registrado: ${m} min · ${fmtN(kc)} kcal (+${XP.cardio} XP)`)},
   cdDel(id){S.cardio=(S.cardio||[]).filter(c=>c.id!==id);save();render()},
   shareCardio(id){const c=(S.cardio||[]).find(x=>x.id===id);if(!c)return;shareCard({kicker:'Cardio e esporte',title:c.type,date:fmtD(c.date),big:`${fmtN(c.min)} min`,bigSub:'de atividade',stats:[['Calorias',fmtN(c.kcal)+' kcal'],...(+c.km?[['Distância',fmtN(c.km,1)+' km'],['Ritmo',fmtN(c.min/c.km,1)+' min/km']]:[])],footer:fmtPL(rankAll().power)+' de poder',file:'cardio-'+c.date})},
+  gymrats(id){grOpen(id||null)},
+  grDur(v){const m=Math.max(1,Math.min(600,Math.round(+v||0)));if(!m)return;GR.m=m;GR.est=false;const l=grLog(GR.id);l.dur=m;if(l===S.draft)S.draft.durSet=true;save();grRender()},
+  async grCopy(silent){const ok=await grClip();if(!silent||!ok)toast(ok?'Título e descrição copiados: é só colar no GymRats.':'Não deu para copiar: segure o texto para copiar.',3500)},
+  async grSend(){await grClip();try{await navigator.share({files:[GR.c.file],title:GR.g.title});toast('Texto copiado: cole no GymRats e coloque '+GR.m+' min em Duração.',4500)}catch(e){if(!(e&&e.name==='AbortError'))toast('Não deu para compartilhar daqui. Use Baixar imagem.',3500)}},
   shareSession(){const D=S.draft;const sets=D.entries.flatMap(e=>e.sets).filter(s=>s.done);const vol=volOf(D);const prs=prEvents().filter(e=>e.date===D.date);
     shareCard({kicker:'Treino concluído',title:String(D.dayName||'Treino').split('—')[0].trim(),date:fmtD(D.date),big:`${fmtN(vol/1000,1)} t`,bigSub:'levantadas no treino',stats:[['Séries',sets.length],['Exercícios',D.entries.filter(e=>e.sets.some(s=>s.done)).length],['Duração',(D.dur||estDur(D))+' min'],['Recordes',prs.length]],
       lines:D.entries.filter(e=>e.sets.some(s=>s.done)).map(e=>{const b=e.sets.filter(s=>s.done&&+s.w>0).sort((a,b)=>e1rm(b.w,b.r)-e1rm(a.w,a.r))[0];return exName(e.exId)+(b?` · ${fmtN(b.w)} kg × ${b.r}`:'')}),footer:FORMS[Math.max(0,rankAll().overall)].n,file:'treino-'+D.date})},
