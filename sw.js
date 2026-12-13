@@ -1,5 +1,5 @@
-// Shape Inexplicável — service worker (funciona offline; busca a versão nova quando há internet)
-const CACHE = 'shape-v2';
+// Sala do Tempo — service worker (funciona offline; busca a versão nova quando há internet)
+const CACHE = 'shape-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icone-v2-192.png', './icone-v2-512.png', './apple-touch-icon-v2.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
