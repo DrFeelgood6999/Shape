@@ -470,6 +470,15 @@ body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .ch-pz{opacity:.85}.ch-pz .ch-ck{color:#5ae6af;border-color:rgba(90,230,175,.5)}
 .pz-btn{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
 .pz-l{display:flex;flex-direction:column;gap:8px;margin-top:12px}.pz-i{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#101114}.pz-dot{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b6ffe0,#1e8c6e)}
+.tlist{display:flex;flex-direction:column;gap:8px;margin:12px 0 6px}
+.tli{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02);cursor:pointer;transition:border-color .15s,background .15s}
+.tli:hover{border-color:#4a4f57}.tli.pl{border-color:rgba(224,24,45,.55)}.tli.sel{border-color:var(--red);background:linear-gradient(90deg,rgba(224,24,45,.14),transparent 60%);cursor:default}
+.tli-n{font-weight:700;min-width:150px;flex:1}.tli-n small{display:block;font-weight:400;color:var(--mut);font-size:11.5px;margin-top:2px}
+.tli-b{margin-left:auto;min-width:118px;text-align:right}
+.wds{display:flex;gap:4px}.wds button{width:28px;height:28px;border-radius:8px;border:1px solid #33373d;background:transparent;color:var(--mut);font-size:12px;font-weight:600;cursor:pointer;padding:0}
+.wds button:hover{border-color:#5b616a;color:var(--txt,#e8eaed)}.wds button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
+.wds.sm button{width:24px;height:24px;font-size:11px;border-radius:7px}
+@media(max-width:700px){.tli{flex-wrap:wrap;gap:8px}.tli-n{min-width:100%}.tli-b{min-width:0}}
 </style>
 </head>
 <body>
@@ -903,7 +912,11 @@ function pausesHTML(){const L=(S.pauses||[]).slice().sort((a,b)=>a.start<b.start
    <div class="row" style="flex-wrap:wrap;align-items:flex-end;gap:8px"><label class="f">Início<input type="date" id="pzS" value="${today()}"></label><label class="f">Fim<input type="date" id="pzE" value="${addDays(today(),6)}"></label><label class="f" style="flex:1;min-width:160px">Motivo<input type="text" id="pzR" placeholder="ex.: viagem, gripe, cirurgia"></label><button class="btn red" onclick="A.pauseAdd()">Pausar</button></div>
    ${L.length?`<div class="pz-l">${L.map(x=>`<div class="pz-i"><span class="pz-dot"></span><div style="flex:1"><b>${esc(x.reason||'Pausa')}</b><div class="mut small">${fmtD(x.start)} a ${fmtD(x.end)}</div></div><button class="btn sm ghost" onclick="A.pauseDel('${x.id}')">Remover</button></div>`).join('')}</div>`:'<p class="mut small">Nenhuma pausa marcada.</p>'}
    <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`}
-function plannedDayId(date){if(pauseAt(date))return null;const p=activeProgram();if(!p)return null;const wd=parseD(date).getDay();const d=p.days.find(d=>Number(d.weekday)===wd);return d?d.id:null}
+function dayWds(d){const w=d&&d.weekday;if(Array.isArray(w))return w.map(Number).filter(x=>x>=0&&x<=6);if(w===''||w==null)return [];const n=Number(w);return n>=0&&n<=6?[n]:[]}
+const WD_ORDER=[1,2,3,4,5,6,0],WD_LETTER=['D','S','T','Q','Q','S','S'];
+function dayEstMin(d){const m=d.items.reduce((a,i)=>a+(+i.sets||0)*((+i.rest||60)+45),0)/60;return m?Math.max(10,Math.round(m/5)*5):0}
+function wdChips(pid,d,sm){const on=dayWds(d);return `<div class="wds ${sm?'sm':''}">${WD_ORDER.map(i=>`<button class="${on.includes(i)?'on':''}" title="${WD_LONG[i]}" onclick="event.stopPropagation();A.dayWd('${pid}','${d.id}',${i})">${WD_LETTER[i]}</button>`).join('')}</div>`}
+function plannedDayId(date){if(pauseAt(date))return null;const p=activeProgram();if(!p)return null;const wd=parseD(date).getDay();const d=p.days.find(d=>dayWds(d).includes(wd));return d?d.id:null}
 function defaultDayId(date){const p=activeProgram();return plannedDayId(date)||(p&&p.days[0]?p.days[0].id:'livre')}
 const e1rm=(w,r)=>{w=Number(w);r=Number(r);if(!w||!r)return 0;return r===1?w:w*(1+r/30)};
 const sortedLogs=()=>S.logs.slice().sort((a,b)=>a.date<b.date?-1:1);
@@ -1342,14 +1355,20 @@ function calendarHTML(){
 }
 function sessionHTML(){
   const D=S.draft,p=activeProgram();
-  const progs=[p,...S.programs.filter(x=>x!==p)].filter(Boolean);
-  const opts=progs.map(pr=>`<optgroup label="${esc(pr.name)}${pr===p?' (ativo)':''}">${pr.days.map(d=>`<option value="${d.id}" ${d.id===D.dayId?'selected':''}>${esc(d.name)}</option>`).join('')}</optgroup>`).join('')+`<option value="livre" ${D.dayId==='livre'?'selected':''}>Treino livre</option>`;
+  const curP=S.programs.find(x=>x.days.some(d=>d.id===D.dayId));
+  if(!UI.sessProg||!S.programs.some(x=>x.id===UI.sessProg))UI.sessProg=(curP||p||{}).id;
+  const SP=S.programs.find(x=>x.id===UI.sessProg)||p;const dwd=parseD(D.date).getDay(),isT=D.date===today();
+  const rows=SP?SP.days.map(d=>{const sel=d.id===D.dayId,pl=dayWds(d).includes(dwd)&&SP===p,last=S.logs.filter(l=>l.dayId===d.id).sort((a,b)=>a.date<b.date?1:-1)[0];
+    return `<div class="tli ${sel?'sel':''} ${pl?'pl':''}" onclick="${sel?'':`A.sessDay('${d.id}')`}"><div class="tli-n">${esc(d.name)}<small>${pl?(isT?'hoje · ':'programado · '):''}${d.items.length} exerc.${dayEstMin(d)?' · ~'+dayEstMin(d)+' min':''}${last?' · última '+fmtD(last.date).slice(0,5):''}</small></div>
+      ${wdChips(SP.id,d)}<span class="tli-b">${sel?'<span class="badge red">Selecionado</span>':`<button class="btn sm ${pl?'red':'ghost'}">${isT?'Fazer hoje':'Fazer neste dia'}</button>`}</span></div>`}).join(''):'';
   const tot=D.entries.reduce((a,e)=>a+e.sets.length,0),done=D.entries.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);const G=D.entries.map(e=>ghostOf(e.exId,D.date,D.dayId));
   return `<h3>Sessão de treino <span class="r">${done}/${tot} séries</span></h3>
    <div class="row" style="align-items:flex-end">
      <label class="f">Data<input type="date" value="${D.date}" onchange="A.sessDate(this.value)"></label>
-     <label class="f" style="flex:1">Treino<select onchange="A.sessDay(this.value)">${opts}</select></label>
+     <label class="f" style="flex:1">Programa<select onchange="UI.sessProg=this.value;render()">${S.programs.map(x=>`<option value="${x.id}" ${x.id===SP.id?'selected':''}>${esc(x.name)}${x===p?' (ativo)':''}</option>`).join('')}</select></label>
+     <button class="btn ${D.dayId==='livre'?'red':'ghost'}" onclick="A.sessDay('livre')">Treino livre</button>
    </div>
+   <div class="tlist">${rows}<p class="mut small" style="margin:2px 2px 0">Toque nas letras para marcar em que dias da semana cada treino cai${SP!==p?' (vale quando este programa estiver ativo)':''}.</p></div>
    ${(()=>{const rc=recoveryConflict(D.date,D.entries.map(e=>e.exId));return rc?`<div class="alert red"><div><b>Recuperação:</b> ${esc(mNames(rc.muscles))} ${rc.muscles.length>1?'foram trabalhados':'foi trabalhado'} no dia anterior (${esc(rc.log.dayName)}). O ideal são 48 h para o mesmo músculo.</div></div>`:''})()}
    ${(()=>{const b=blockWeek(D.date);return b&&b.deload?`<div class="alert red"><div><b>Semana leve (semana ${b.wk} do Bloco ${b.n}):</b> faça metade das séries; as cargas sugeridas já estão 10% menores.</div></div>`:''})()}
    ${D.fromLog?'<div class="note">Este treino já está salvo. Alterações só valem depois de “Salvar treino”.</div>':''}
@@ -2651,7 +2670,7 @@ function icsBuild(R){const now=new Date(),st=now.toISOString().replace(/[-:]/g,'
   if(R.refeicoes){const p=(S.diet.plans||[])[0];(p?p.meals:[]).forEach(m=>{if(m.time)add(`🍽️ ${m.name}`,'Hora de comer e marcar a refeição no app.',[0,1,2,3,4,5,6],m.time,20,0)})}
   if(R.resumo)add('📊 Resumo da semana','Veja seu resumo semanal no Painel da Sala do Tempo.',[1],'09:00',10,0);
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shape Inexplicavel//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH',...ev,'END:VCALENDAR'].join('\r\n')}
-function remDefaults(){const p=activeProgram();const days=p?[...new Set(p.days.map(d=>Number(d.weekday)).filter(x=>x>=0&&x<=6))]:[1,2,4,5];return{treino:true,tDays:days.length?days:[1,2,4,5],tTime:'18:00',tPre:15,peso:true,pDay:1,pTime:'07:00',refeicoes:false,resumo:true}}
+function remDefaults(){const p=activeProgram();const days=p?[...new Set(p.days.flatMap(d=>dayWds(d)))]:[1,2,4,5];return{treino:true,tDays:days.length?days:[1,2,4,5],tTime:'18:00',tPre:15,peso:true,pDay:1,pTime:'07:00',refeicoes:false,resumo:true}}
 function remHTML(){const R=Object.assign(remDefaults(),S.settings.rem||{});const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
   return `<div class="card span2"><h3>Lembretes no celular</h3>
    <div class="rem"><label class="tg"><input type="checkbox" ${R.treino?'checked':''} onchange="A.remSet('treino',this.checked)">Treino</label>
@@ -2721,7 +2740,7 @@ function vProgramas(){
      <button class="btn ghost" onclick="A.progNew()">Novo</button><button class="btn ghost" onclick="A.progDup()">Duplicar</button><button class="btn danger" onclick="A.progDel()">Excluir</button></div></div>
     <p class="mut small" style="margin:10px 0 0">O programa ativo define o treino de cada dia no Painel, no calendário e na sessão de treino. Para progredir, atualize a carga inicial aqui ou deixe o app sugerir a última carga usada.</p></div>
    ${p?`<div class="days">${p.days.map(d=>`<div class="card day"><div class="dh"><input class="nm" value="${esc(d.name)}" onchange="A.dayEdit('${d.id}','name',this.value)">
-      <select onchange="A.dayEdit('${d.id}','weekday',this.value)"><option value="">Sem dia fixo</option>${WD_LONG.map((w,i)=>`<option value="${i}" ${String(d.weekday)===String(i)?'selected':''}>${w}</option>`).join('')}</select>
+      ${wdChips(p.id,d,true)}
       <button class="btn sm danger icon" onclick="A.dayDel('${d.id}')" title="Excluir dia">✕</button></div>
      <table class="t prog"><tr><th>Exercício</th><th style="width:56px">Séries</th><th style="width:66px">Reps</th><th style="width:70px">Desc. (s)</th><th style="width:74px">Carga</th><th style="width:96px"></th></tr>
      ${d.items.map((it,ii)=>`<tr><td><select onchange="A.itemEdit('${d.id}','${it.id}','exId',this.value)" style="width:100%">${exOptions(it.exId)}</select></td>
@@ -3039,7 +3058,7 @@ const A={
   exAssign(id){const p=activeProgram();
     showModal(`<h3>Atribuir “${esc(exName(id))}”</h3><div class="fg">
       <label class="f full">Programa<select id="aP" onchange="A.assignProg(this.value)">${S.programs.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
-      <label class="f full">Dia<select id="aD">${p.days.map(d=>`<option value="${d.id}">${esc(d.name)}${d.weekday!==''&&d.weekday!=null?' — '+WD_LONG[d.weekday]:''}</option>`).join('')}</select></label>
+      <label class="f full">Dia<select id="aD">${p.days.map(d=>`<option value="${d.id}">${esc(d.name)}${dayWds(d).length?' — '+dayWds(d).map(i=>WD[i]).join(', '):''}</option>`).join('')}</select></label>
       <label class="f">Séries<input id="aS" type="number" value="3" min="1"></label><label class="f">Repetições<input id="aR" value="8-12"></label>
       <label class="f">Descanso (s)<input id="aT" type="number" value="90" step="15"></label><label class="f">Carga inicial (kg)<input id="aL" type="number" step="0.5" value="${lastWeight(id)??''}"></label></div>
       <div class="row end" style="margin-top:16px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn red" onclick="A.assignSave('${id}')">Adicionar ao dia</button></div>`)},
@@ -3054,6 +3073,9 @@ const A={
   progDel(){if(S.programs.length<2)return toast('Mantenha pelo menos um programa.');if(!confirm('Excluir este programa?'))return;S.programs=S.programs.filter(p=>p.id!==UI.progId);if(S.activeProgramId===UI.progId){S.activeProgramId=S.programs[0].id;S.draft=null}UI.progId=S.activeProgramId;save();render()},
   dayAdd(){const p=S.programs.find(x=>x.id===UI.progId);p.days.push({id:uid(),name:`Dia ${p.days.length+1}`,weekday:'',items:[]});save();render()},
   dayDel(id){if(!confirm('Excluir este dia de treino?'))return;const p=S.programs.find(x=>x.id===UI.progId);p.days=p.days.filter(d=>d.id!==id);save();render()},
+  dayWd(pid,did,i){const P=S.programs.find(x=>x.id===pid);if(!P)return;const d=P.days.find(x=>x.id===did);if(!d)return;const cur=dayWds(d);
+    if(cur.includes(i))d.weekday=cur.filter(x=>x!==i);else{P.days.forEach(o=>{if(o!==d){const w=dayWds(o);if(w.includes(i))o.weekday=w.filter(x=>x!==i)}});d.weekday=[...cur,i].sort((a,b)=>WD_ORDER.indexOf(a)-WD_ORDER.indexOf(b))}
+    P.days.forEach(o=>{if(Array.isArray(o.weekday)&&!o.weekday.length)o.weekday=''});save();render()},
   dayEdit(id,k,v){const d=findDay(id);d[k]=k==='weekday'?(v===''?'':+v):v;save();if(k==='weekday')render()},
   itemEdit(did,iid,k,v){const it=findDay(did).items.find(i=>i.id===iid);it[k]=k==='reps'||k==='exId'?v:num(v);save()},
   itemMove(did,iid,dir){const d=findDay(did),i=d.items.findIndex(x=>x.id===iid),j=i+dir;if(j<0||j>=d.items.length)return;[d.items[i],d.items[j]]=[d.items[j],d.items[i]];save();render()},
