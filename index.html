@@ -2115,10 +2115,10 @@ document.addEventListener('pointerdown',()=>{try{ensureAudio()}catch(e){}},{once
 
 /* ============ Troféus, XP e desafios ============ */
 const TIERS=[{n:'Bronze',c:'#cd7f4a',c2:'#8a4b22',xp:50},{n:'Prata',c:'#d5dbe2',c2:'#7d868f',xp:100},{n:'Ouro',c:'#f3c64b',c2:'#a57412',xp:200},{n:'Platina',c:'#7fe3e0',c2:'#2a8f9c',xp:400},{n:'Lendário',c:'#ff5ad2',c2:'#7a2bd6',xp:800}];
-const TCATS=[['forca','Força'],['transf','Transformações'],['saga','Saga Dragon Ball'],['consist','Consistência'],['tempo','Tempo de treino'],['volume','Volume'],['dieta','Dieta'],['corpo','Corpo'],['nivel','Nível e desafios'],['secret','Secretos']];
+const TCATS=[['forca','Força'],['transf','Transformações'],['saga','Saga Dragon Ball'],['consist','Consistência'],['tempo','Tempo de treino'],['volume','Volume'],['dieta','Dieta'],['corpo','Corpo'],['nivel','Nível e desafios'],['recup','Recuperação'],['secret','Secretos']];
 const TICON={saga:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z"/>',forca:'<path d="M4 9v6M20 9v6M7 6.5v11M17 6.5v11M7 12h10"/>',transf:'<path d="M13 2 5 13h6l-1 9 8-11h-6z"/>',consist:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15l2.5 2.5L16 13"/>',
  tempo:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',volume:'<path d="M3 20h18M6 20V10M10 20V4M14 20v-8M18 20V7"/>',dieta:'<path d="M12 7c-2-3-7-2-7 3 0 6 4 11 7 11s7-5 7-11c0-5-5-6-7-3zM12 7c0-2 1-4 3-5"/>',
- corpo:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M8 22l4-8 4 8M6 11h12"/>',nivel:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>',secret:'<path d="M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V15M12 19h.01"/><circle cx="12" cy="12" r="10"/>'};
+ corpo:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v6M8 22l4-8 4 8M6 11h12"/>',nivel:'<path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/>',recup:'<path d="M12 20.5s-7-4.3-9.2-8.8A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.2 5.1c-2.2 4.5-9.2 8.8-9.2 8.8z"/><path d="M12 10.2v5.2M9.4 12.8h5.2"/>',secret:'<path d="M9 9a3 3 0 1 1 4 2.8c-.6.3-1 .9-1 1.6V15M12 19h.01"/><circle cx="12" cy="12" r="10"/>'};
 const TROPHIES=[];
 const T_=(id,cat,tier,name,desc,metric,goal,o)=>TROPHIES.push(Object.assign({id,cat,tier,name,desc,metric,goal},o||{}));
 // Força (22)
@@ -2216,6 +2216,14 @@ T_('ch_1','nivel',0,'Desafiado','Completar um desafio da semana','chal',1);
 T_('ch_10','nivel',1,'Caçador de desafios','Completar 10 desafios da semana','chal',10);
 T_('ch_all','nivel',2,'Semana gabaritada','Completar os 3 desafios de uma semana','chalAll',1);
 // Secretos (8)
+T_('r_tank','recup',0,'Tanque de recuperação','Entrar numa pausa de recuperação (cirurgia, doença, viagem): cuidar do corpo também é treino','pauseIn',1)
+T_('r_rest','recup',1,'Repouso de Saiyajin','Cumprir uma pausa inteira sem treinar','pauseOk',1)
+T_('r_back','recup',0,'De volta à Sala do Tempo','Fazer o primeiro treino até 7 dias depois do fim de uma pausa','pauseBack',1)
+T_('r_kaio','recup',1,'Kaioken x1','Fazer 2 treinos na semana de retorno','retW',2)
+T_('r_senzu','recup',2,'Semente dos Deuses','Completar os 4 treinos da semana de retorno','retW',4)
+T_('r_zenkai','recup',3,'Zenkai','Bater um recorde de força até 30 dias depois do fim da recuperação','zenkai',1)
+T_('r_zenkai3','recup',3,'Mais forte que antes','Bater 3 recordes de força até 30 dias depois do fim da recuperação','zenkai',3)
+T_('r_kame','recup',2,'Paciência do velho mestre','Completar uma pausa de 7 dias ou mais e voltar a treinar','pauseLong',1,{secret:1})
 T_('z_sun','secret',1,'Domingo é dia de treino','Treinar num domingo','sunday',1,{secret:1});
 T_('z_wknd','secret',1,'Guerreiro de fim de semana','Treinar no sábado e no domingo do mesmo fim de semana','weekend',1,{secret:1});
 T_('z_back','secret',1,'A volta','Voltar a treinar depois de 14 dias ou mais parado','comeback',1,{secret:1});
@@ -2448,6 +2456,13 @@ function troCompute(){
   const xpEv=[];logs.forEach(l=>{let s=0;l.entries.forEach(e=>e.sets.forEach(x=>{if(x.done&&x.r)s++}));xpEv.push([l.date,XP.workout+s*XP.set])});prEvents().forEach(e=>xpEv.push([e.date,XP.pr]));
   adh.forEach(d=>{const v=S.dietAdh[d];if(v==='ok')xpEv.push([d,XP.dietOk]);else if(v==='meio')xpEv.push([d,XP.dietMeio])});meas.forEach(m=>xpEv.push([m.date,XP.meas]));(S.cardio||[]).forEach(c=>xpEv.push([c.date,XP.cardio]));
   Object.values(chal).forEach(r=>r.forEach(c=>{if(c.done)xpEv.push([c.end>T0?T0:c.end,XP.chal])}));
+  {const P=(S.pauses||[]).slice().sort((a,b)=>a.start<b.start?-1:1),R=S.retorno;const wd=l=>l.date;
+    P.forEach(x=>{if(x.start<=T0)flag('pauseIn',x.start);
+      const ended=x.end<T0,inP=logs.some(l=>l.date>=x.start&&l.date<=x.end);if(ended&&!inP)flag('pauseOk',x.end);
+      const after=logs.find(l=>l.date>x.end&&l.date<=addDays(x.end,7));if(after)flag('pauseBack',after.date);
+      const len=Math.round((parseD(x.end)-parseD(x.start))/864e5)+1;const back=logs.find(l=>l.date>x.end);if(len>=7&&back)flag('pauseLong',back.date);
+      const z0=(R&&R.start===addDays(x.end,1))?R.end:x.end;let z=0;prEvents().filter(e=>e.date>z0&&e.date<=addDays(z0,30)).forEach(e=>{z++;up('zenkai',e.date,z)})});
+    if(R){let k=0;logs.filter(l=>l.date>=R.start&&l.date<=R.end).forEach(l=>{k++;up('retW',l.date,k)})}}
   const earned={};let CURV={};const val=t=>{if(t.metric in CURV)return CURV[t.metric];const a=ser[t.metric]||[];return a.length?a[a.length-1][1]:0};
   const RA=rankAll(),rl=RA.rs.filter(r=>r.lvl>=0&&r.L.type==='ratio');const CUR={power:RA.power,formAvg:RA.overall,form:rl.reduce((m,r)=>Math.max(m,r.lvl),-1),kaiCount:rl.filter(r=>r.lvl>=1).length,ssjCount:rl.filter(r=>r.lvl>=2).length,ss2Count:rl.filter(r=>r.lvl>=3).length,uiCount:rl.filter(r=>r.lvl>=8).length};
   CURV=CUR;TROPHIES.filter(t=>t.metric!=='level').forEach(t=>{const a=ser[t.metric]||[];const h=a.find(p=>p[1]>=t.goal);if(t.metric in CUR){if(CUR[t.metric]>=t.goal)earned[t.id]=h?h[0]:T0}else if(h)earned[t.id]=h[0]});
