@@ -594,10 +594,10 @@ function seed(){
 }
 const LS='shapeInexplicavel.v1';
 const DEFAULT_PRESETS=()=>[{id:uid(),name:'Descanso pesado (3 min)',prep:0,work:0,rest:180,rounds:1},{id:uid(),name:'Descanso acessório (90 s)',prep:0,work:0,rest:90,rounds:1},{id:uid(),name:'Prancha 45 s × 3',prep:5,work:45,rest:30,rounds:3},{id:uid(),name:'Tabata 20/10 × 8',prep:10,work:20,rest:10,rounds:8},{id:uid(),name:'HIIT bike 30/60 × 10',prep:10,work:30,rest:60,rounds:10}];
-const SERVER='http://localhost:8766';
+const SERVER=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/^876[5-8]$/.test(location.port))?location.origin:'http://localhost:8766';
 const HTTP=location.protocol.startsWith('http');
 const NET={ok:false,pending:false,timer:null,dataDir:''};
-const IS_PC=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/^876[56]$/.test(location.port);
+const IS_PC=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/^876[5-8]$/.test(location.port);
 const IS_WEB=HTTP&&!IS_PC;
 /* ---------- Sincronização na nuvem (Supabase) ---------- */
 const CL_KEY='shape.cloud',BASE_KEY='shape.cloudBase',CDIRTY='shape.cloudDirty';
