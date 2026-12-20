@@ -816,6 +816,7 @@ function normalize(){const d=seed();let mig=false;for(const k of Object.keys(d))
   if(!S.exV2){EXTRA_EX.forEach(([n,g,eq,mm])=>{if(!S.exercises.some(e=>e.name===n))S.exercises.push({id:uid(),name:n,group:g,equip:eq,notes:'',muscles:parseM(mm)})});S.exV2=true;mig=true}
   if(!S.retornoSiso){addRetorno();S.retornoSiso=true;mig=true}
   if(retornoTick())mig=true;
+  if(!S.retornoDraftFix){if(S.draft&&isExcDate(S.draft.date)&&!S.draft.fromLog&&!S.draft.entries.some(e=>e.sets.some(x=>x.done)))S.draft=null;S.retornoDraftFix=true;mig=true}
   if(!S.progVarB){addVariantPrograms();S.programs.forEach(p=>p.days.forEach(d=>d.items.forEach(i=>{const e=exById(i.exId);if(e&&/farmer/i.test(e.name)&&/m$/.test(String(i.reps).trim()))i.reps=String(i.reps).replace(/\s*m$/,' s')})));S.progVarB=true;mig=true}
   if(!S.foods){S.foods=FOODS.map(f=>({id:uid(),...f}));mig=true}
   if(!S.dietV3){
@@ -916,13 +917,16 @@ function dayWds(d){const w=d&&d.weekday;if(Array.isArray(w))return w.map(Number)
 const WD_ORDER=[1,2,3,4,5,6,0],WD_LETTER=['D','S','T','Q','Q','S','S'];
 function dayEstMin(d){const m=d.items.reduce((a,i)=>a+(+i.sets||0)*((+i.rest||60)+45),0)/60;return m?Math.max(10,Math.round(m/5)*5):0}
 function wdChips(pid,d,sm){const on=dayWds(d);return `<div class="wds ${sm?'sm':''}">${WD_ORDER.map(i=>`<button class="${on.includes(i)?'on':''}" title="${WD_LONG[i]}" onclick="event.stopPropagation();A.dayWd('${pid}','${d.id}',${i})">${WD_LETTER[i]}</button>`).join('')}</div>`}
-function plannedDayId(date){if(pauseAt(date))return null;const p=activeProgram();if(!p)return null;const wd=parseD(date).getDay();const d=p.days.find(d=>dayWds(d).includes(wd));return d?d.id:null}
+function plannedDayId(date){if(pauseAt(date))return null;const p=(isExcDate(date)&&S.programs.find(x=>x.id===S.retorno.id))||activeProgram();if(!p)return null;const wd=parseD(date).getDay();const d=p.days.find(d=>dayWds(d).includes(wd));return d?d.id:null}
 function defaultDayId(date){const p=activeProgram();return plannedDayId(date)||(p&&p.days[0]?p.days[0].id:'livre')}
 const e1rm=(w,r)=>{w=Number(w);r=Number(r);if(!w||!r)return 0;return r===1?w:w*(1+r/30)};
 const sortedLogs=()=>S.logs.slice().sort((a,b)=>a.date<b.date?-1:1);
+const isExcDate=d=>!!(S.retorno&&d&&d>=S.retorno.start&&d<=S.retorno.end);
+const isExcLog=l=>!!(l&&(l.exc||isExcDate(l.date)));
+const loadLogs=()=>sortedLogs().filter(l=>!isExcLog(l));
 function exHistory(exId){
   const out=[];if(isTimed(exById(exId)))return out;
-  sortedLogs().forEach(l=>l.entries.filter(e=>e.exId===exId).forEach(e=>{
+  loadLogs().forEach(l=>l.entries.filter(e=>e.exId===exId).forEach(e=>{
     let sets=e.sets.filter(s=>s.done&&s.w!==''&&s.r!=='');
     if(!sets.length)sets=e.sets.filter(s=>s.w!==''&&s.r!=='');
     if(!sets.length)return;
@@ -933,12 +937,12 @@ function exHistory(exId){
   return out;
 }
 const lastOf=k=>{const ms=measSorted().filter(m=>m[k]!==''&&m[k]!=null);return ms.length?ms[ms.length-1]:null};
-function bestLift(exId,minR){let w=0,r=0,d='';sortedLogs().forEach(l=>l.entries.forEach(e=>{if(e.exId!==exId)return;let sets=e.sets.filter(x=>x.done&&x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null);if(!sets.length)sets=e.sets.filter(x=>x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null);
+function bestLift(exId,minR){let w=0,r=0,d='';loadLogs().forEach(l=>l.entries.forEach(e=>{if(e.exId!==exId)return;let sets=e.sets.filter(x=>x.done&&x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null);if(!sets.length)sets=e.sets.filter(x=>x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null);
   sets.forEach(x=>{if(+x.r>=(minR||1)&&(+x.w>w||(+x.w===w&&+x.r>r))){w=+x.w;r=+x.r;d=l.date}})}));const pr=exManual(exId);if(pr&&+pr.w>0&&(+pr.r||1)>=(minR||1)&&(+pr.w>w||(+pr.w===w&&(+pr.r||1)>r))){w=+pr.w;r=+pr.r||1;d=pr.d||today()}return{w,r,d}}
 const exManual=exId=>{const e=exById(exId);return e&&e.pr&&+e.pr.r>0?e.pr:null};
 const bestE1rm=exId=>{const h=exHistory(exId);const pr=exManual(exId);const m=pr&&+pr.w>0?e1rm(pr.w,+pr.r):0;return Math.max(m,h.length?Math.max(...h.map(x=>x.e1rm)):0)};
 function lastWeight(exId){
-  const ls=sortedLogs().reverse();
+  const ls=loadLogs().reverse();
   for(const l of ls){const e=l.entries.find(e=>e.exId===exId);if(e){const ws=e.sets.map(s=>Number(s.w)).filter(w=>w>0);if(ws.length)return Math.max(...ws)}}
   return null;
 }
@@ -1261,7 +1265,7 @@ function vPainel(){
 /* ---- progressão de carga ---- */
 const LEG_GROUPS=['Quadríceps','Posterior','Glúteos','Panturrilha'];
 const repTop=r=>{const m=String(r||'').match(/\d+/g);return m?+m[m.length-1]:null};
-function lastEntry(exId,before){for(const l of sortedLogs().reverse()){if(before&&l.date>=before)continue;const e=l.entries.find(e=>e.exId===exId);if(e&&e.sets.some(s=>s.w!==''&&s.w!=null&&s.r!==''&&s.r!=null))return{date:l.date,e}}return null}
+function lastEntry(exId,before){for(const l of loadLogs().reverse()){if(before&&l.date>=before)continue;const e=l.entries.find(e=>e.exId===exId);if(e&&e.sets.some(s=>s.w!==''&&s.w!=null&&s.r!==''&&s.r!=null))return{date:l.date,e}}return null}
 function bestSet(sets){let b=null;sets.forEach(s=>{if(s.w===''||s.r===''||s.w==null||s.r==null)return;const v=e1rm(s.w,s.r);if(!b||v>b.v)b={w:+s.w,r:+s.r,v}});return b}
 function progItem(exId){const p=activeProgram();for(const d of (p?p.days:[])){const it=d.items.find(i=>i.exId===exId);if(it)return it}return null}
 function suggest(exId,item,before){
@@ -1271,7 +1275,7 @@ function suggest(exId,item,before){
   let sets=le.e.sets.filter(s=>s.done&&s.w!==''&&s.r!=='');if(!sets.length)sets=le.e.sets.filter(s=>s.w!==''&&s.r!=='');
   const w=Math.max(...sets.map(s=>+s.w));const top=repTop(item?item.reps:le.e.target);const need=item?+item.sets:le.e.sets.length;
   const atW=sets.filter(s=>+s.w===w);
-  {const P=activeProgram();if(P&&P.loadPct&&retornoActive()&&isFinite(w)&&w>0){const r=Math.max(inc,Math.round(w*P.loadPct/inc)*inc);return{w:r,why:`Semana de retorno: ${Math.round(P.loadPct*100)}% da sua última carga (${fmtN(w)} kg). Sem ir até a falha e sem prender a respiração.`,up:false}}}
+  if(isExcDate(before||today())&&isFinite(w)&&w>0){const pc=(S.retorno&&S.retorno.pct)||RETORNO.pct;const r=Math.max(inc,Math.round(w*pc/inc)*inc);return{w:r,why:`Semana de retorno: ${Math.round(pc*100)}% da sua última carga normal (${fmtN(w)} kg). Não conta para recordes nem para a progressão.`,up:false}}
   if(top&&atW.length>=need&&atW.every(s=>+s.r>=top))return{w:w+inc,why:`Bateu ${top} reps em todas as séries com ${fmtN(w)} kg: suba ${fmtN(inc)} kg`,up:true};
   return{w,why:top?`Repita ${fmtN(w)} kg até fazer ${top} reps em todas as séries`:`Repita ${fmtN(w)} kg`,up:false};
 }
@@ -1290,12 +1294,12 @@ const foodsOfCat=cat=>S.foods.filter(x=>(x.cat||'Outros')===cat).sort((a,b)=>a.n
 function blockWeek(date){const b=S.block;if(!b||!b.start)return null;const days=Math.floor((parseD(date)-parseD(b.start))/864e5);if(days<0)return null;const wk=Math.floor(days/7)+1,weeks=+b.weeks||8;return{wk,weeks,n:b.n||1,deload:wk===weeks,over:wk>weeks}}
 const round25=w=>Math.round(w/2.5)*2.5;
 function recoveryConflict(date,ids){const y=addDays(date,-1);const log=S.logs.find(l=>l.date===y);if(!log||!ids.length)return null;const ym=new Set(unionMuscles(log.entries.map(e=>e.exId)).p);const both=unionMuscles(ids).p.filter(m=>ym.has(m));return both.length?{muscles:both,log}:null}
-function prEvents(){const best={},ev=[];sortedLogs().forEach(l=>{l.entries.forEach(e=>{let sets=e.sets.filter(x=>x.done&&x.w!==''&&x.r!=='');if(!sets.length)sets=e.sets.filter(x=>x.w!==''&&x.r!=='');if(!sets.length)return;
+function prEvents(){const best={},ev=[];loadLogs().forEach(l=>{l.entries.forEach(e=>{let sets=e.sets.filter(x=>x.done&&x.w!==''&&x.r!=='');if(!sets.length)sets=e.sets.filter(x=>x.w!==''&&x.r!=='');if(!sets.length)return;
   const b=bestSet(sets),mw=Math.max(...sets.map(x=>+x.w)),pb=best[e.exId];
   if(pb){if(b.v>pb.v+0.05)ev.push({date:l.date,exId:e.exId,kind:'1rm',w:b.w,r:b.r,v:b.v,prev:pb.v});else if(mw>pb.w)ev.push({date:l.date,exId:e.exId,kind:'carga',w:mw,v:b.v,prev:pb.w})}
   best[e.exId]={v:Math.max(pb?pb.v:0,b.v),w:Math.max(pb?pb.w:0,mw)}})});return ev}
 const prText=e=>e.kind==='1rm'?`${esc(exName(e.exId))}: ${fmtN(e.w)} kg × ${e.r} — 1RM estimado ${fmtN(e.v,1)} kg (antes ${fmtN(e.prev,1)})`:`${esc(exName(e.exId))}: maior carga ${fmtN(e.w)} kg (antes ${fmtN(e.prev)})`;
-function bestBefore(exId,date){let v=0;S.logs.forEach(l=>{if(l.date>=date)return;l.entries.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(x=>{if(x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null)v=Math.max(v,e1rm(x.w,x.r))})})});return v}
+function bestBefore(exId,date){let v=0;S.logs.forEach(l=>{if(l.date>=date||isExcLog(l))return;l.entries.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(x=>{if(x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null)v=Math.max(v,e1rm(x.w,x.r))})})});return v}
 function alertsHTML(){
   const t=today(),segs=[];const b=blockWeek(t);
   const ring=(n,tot,txt)=>`<svg class="sring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#24272c" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="url(#sgr)" stroke-width="4" pathLength="${tot}" stroke-dasharray="${Math.min(n,tot)} ${tot}" transform="rotate(-90 20 20)" stroke-linecap="round"/><text x="20" y="24" text-anchor="middle">${txt}</text></svg>`;
@@ -1318,7 +1322,7 @@ function alertsHTML(){
 function recordsHTML(){
   const ids=[...new Set(S.logs.flatMap(l=>l.entries.map(e=>e.exId)))].filter(id=>exById(id));
   if(!ids.length)return '<div class="empty">Salve treinos com carga e repetições para ver seus recordes.</div>';
-  const rows=ids.map(id=>{let mw=null,mwd='',be=null,bed='',bs=null;sortedLogs().forEach(l=>l.entries.filter(e=>e.exId===id).forEach(e=>{e.sets.forEach(x=>{if(x.w===''||x.r===''||x.w==null||x.r==null)return;if(mw==null||+x.w>mw){mw=+x.w;mwd=l.date}const v=e1rm(x.w,x.r);if(be==null||v>be){be=v;bed=l.date;bs=x}})}));return{id,mw,mwd,be,bed,bs,ex:exById(id)}}).filter(r=>r.bs&&r.mw!=null)
+  const rows=ids.map(id=>{let mw=null,mwd='',be=null,bed='',bs=null;loadLogs().forEach(l=>l.entries.filter(e=>e.exId===id).forEach(e=>{e.sets.forEach(x=>{if(x.w===''||x.r===''||x.w==null||x.r==null)return;if(mw==null||+x.w>mw){mw=+x.w;mwd=l.date}const v=e1rm(x.w,x.r);if(be==null||v>be){be=v;bed=l.date;bs=x}})}));return{id,mw,mwd,be,bed,bs,ex:exById(id)}}).filter(r=>r.bs&&r.mw!=null)
    .sort((a,b)=>GROUPS.indexOf(a.ex.group)-GROUPS.indexOf(b.ex.group)||a.ex.name.localeCompare(b.ex.name));
   if(!rows.length)return '<div class="empty">Preencha carga e repetições nas séries para ver seus recordes.</div>';
   const ev=prEvents().slice(-6).reverse();
@@ -1356,9 +1360,10 @@ function calendarHTML(){
 function sessionHTML(){
   const D=S.draft,p=activeProgram();
   const curP=S.programs.find(x=>x.days.some(d=>d.id===D.dayId));
-  if(!UI.sessProg||!S.programs.some(x=>x.id===UI.sessProg))UI.sessProg=(curP||p||{}).id;
+  const excP=isExcDate(D.date)&&S.programs.find(x=>x.id===S.retorno.id);if(UI.sessProgDate!==D.date){UI.sessProg=null;UI.sessProgDate=D.date}
+  if(!UI.sessProg||!S.programs.some(x=>x.id===UI.sessProg))UI.sessProg=(curP||excP||p||{}).id;
   const SP=S.programs.find(x=>x.id===UI.sessProg)||p;const dwd=parseD(D.date).getDay(),isT=D.date===today();
-  const rows=SP?SP.days.map(d=>{const sel=d.id===D.dayId,pl=dayWds(d).includes(dwd)&&SP===p,last=S.logs.filter(l=>l.dayId===d.id).sort((a,b)=>a.date<b.date?1:-1)[0];
+  const rows=SP?SP.days.map(d=>{const sel=d.id===D.dayId,pl=dayWds(d).includes(dwd)&&SP===(excP||p),last=S.logs.filter(l=>l.dayId===d.id).sort((a,b)=>a.date<b.date?1:-1)[0];
     return `<div class="tli ${sel?'sel':''} ${pl?'pl':''}" onclick="${sel?'':`A.sessDay('${d.id}')`}"><div class="tli-n">${esc(d.name)}<small>${pl?(isT?'hoje · ':'programado · '):''}${d.items.length} exerc.${dayEstMin(d)?' · ~'+dayEstMin(d)+' min':''}${last?' · última '+fmtD(last.date).slice(0,5):''}</small></div>
       ${wdChips(SP.id,d)}<span class="tli-b">${sel?'<span class="badge red">Selecionado</span>':`<button class="btn sm ${pl?'red':'ghost'}">${isT?'Fazer hoje':'Fazer neste dia'}</button>`}</span></div>`}).join(''):'';
   const tot=D.entries.reduce((a,e)=>a+e.sets.length,0),done=D.entries.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);const G=D.entries.map(e=>ghostOf(e.exId,D.date,D.dayId));
@@ -1370,6 +1375,7 @@ function sessionHTML(){
    </div>
    <div class="tlist">${rows}<p class="mut small" style="margin:2px 2px 0">Toque nas letras para marcar em que dias da semana cada treino cai${SP!==p?' (vale quando este programa estiver ativo)':''}.</p></div>
    ${(()=>{const rc=recoveryConflict(D.date,D.entries.map(e=>e.exId));return rc?`<div class="alert red"><div><b>Recuperação:</b> ${esc(mNames(rc.muscles))} ${rc.muscles.length>1?'foram trabalhados':'foi trabalhado'} no dia anterior (${esc(rc.log.dayName)}). O ideal são 48 h para o mesmo músculo.</div></div>`:''})()}
+   ${isExcDate(D.date)?`<div class="alert" style="border-color:rgba(90,230,175,.45);background:rgba(30,140,110,.12)"><div><b style="color:#5ae6af">Semana de retorno (pós-siso):</b> cargas sugeridas em ${Math.round(((S.retorno&&S.retorno.pct)||RETORNO.pct)*100)}% da última carga normal. Este período é de exceção: não altera seus recordes, o poder de luta nem as próximas cargas sugeridas.</div></div>`:''}
    ${(()=>{const b=blockWeek(D.date);return b&&b.deload?`<div class="alert red"><div><b>Semana leve (semana ${b.wk} do Bloco ${b.n}):</b> faça metade das séries; as cargas sugeridas já estão 10% menores.</div></div>`:''})()}
    ${D.fromLog?'<div class="note">Este treino já está salvo. Alterações só valem depois de “Salvar treino”.</div>':''}
    ${IS_WEB?`<label class="tg" style="margin:6px 0"><input type="checkbox" ${S.settings.autoRest!==false?'checked':''} onchange="A.setAutoRest(this.checked)">Iniciar o descanso automaticamente ao marcar uma série</label>`:''}
@@ -1972,7 +1978,7 @@ function rankStd(ex){const ex0=RANK_LIFTS.find(L=>L.name===ex.name);if(ex0)retur
   if(rule[1]==='s')return{name:ex.name,label:ex.name,type:'speed',t:RANK_X.map(k=>+(k*rule[2]).toFixed(2))};if(rule[1]==='d')return{name:ex.name,label:ex.name,type:'dur',t:RANK_X.map(k=>Math.round(k*rule[2]))};
   return rule[1]==='r'?{name:ex.name,label:ex.name,type:'reps',t:RANK_R.map(k=>Math.max(k?1:0,Math.round(k*rule[2])))}:{name:ex.name,label:ex.name,type:'ratio',t:RANK_X.map(k=>+(k*rule[2]).toFixed(3))}}
 function bodyW(){const ms=measSorted().filter(m=>+m.peso>0);return ms.length?+ms[ms.length-1].peso:0}
-function maxReps(exId){const pr=exManual(exId);let r=pr&&(!(+pr.w>0)||exKind(exById(exId))==='bw')?+pr.r||0:0;S.logs.forEach(l=>l.entries.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(s=>{if(s.r!==''&&s.r!=null&&(s.done||s.w===''||s.w==null||+s.w===0))r=Math.max(r,+s.r)})}));return r}
+function maxReps(exId){const pr=exManual(exId);let r=pr&&(!(+pr.w>0)||exKind(exById(exId))==='bw')?+pr.r||0:0;S.logs.forEach(l=>!isExcLog(l)&&l.entries.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(s=>{if(s.r!==''&&s.r!=null&&(s.done||s.w===''||s.w==null||+s.w===0))r=Math.max(r,+s.r)})}));return r}
 const CD_MAP={'Corrida':'Corrida','Futebol':'Esporte','Futsal':'Esporte','Basquete':'Esporte','Vôlei':'Esporte','Tênis':'Esporte','Beach tennis':'Esporte','Luta / artes marciais':'Esporte','HIIT':'Esporte','Outro':'Esporte','Esteira':'Esteira','Bike ergométrica':'Bicicleta ergométrica','Bicicleta':'Bicicleta ergométrica','Elíptico':'Elíptico','Escada':'Escada','Pular corda':'Pular corda','Remo ergômetro':'Remo ergômetro'};
 function cardioBest(exId,upto){const ex=exById(exId);let spd=0,dur=0;const add=(t,km)=>{t=+t||0;km=+km||0;if(t>dur)dur=t;if(km&&t>=300){const v=km/(t/3600);if(v>spd&&v<60)spd=v}};
   S.logs.forEach(l=>{if(upto&&l.date>upto)return;l.entries.forEach(e=>{if(e.exId===exId)e.sets.forEach(s=>{if(s.done&&+s.t)add(s.t,s.km)})})});
@@ -2407,8 +2413,8 @@ function troCompute(){
   const man=S.exercises.filter(e=>e.pr&&+e.pr.r>0).map(e=>({date:e.pr.d||T0,man:1,entries:[{exId:e.id,sets:[{w:+e.pr.w||0,r:+e.pr.r||1,done:true}]}]}));
   const cdev=(S.cardio||[]).map(c=>({date:c.date,man:1,entries:[]})).concat(S.exercises.filter(e=>e.pr&&+e.pr.t>0).map(e=>({date:e.pr.d||T0,man:1,entries:[]})));
   const evs=logs.concat(man,cdev).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.man?1:0)-(y.man?1:0));
-  evs.forEach(l=>{const d=l.date;if(l.man){manApply(l);formCalc(d);return}n++;up('workouts',d,n);let sv=0;
-    l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;if(+s.t){return}reps+=+s.r;if((!(+s.w>0)||exKind(exById(e.exId))==='bw')&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}});
+  evs.forEach(l=>{const d=l.date;if(l.man){manApply(l);formCalc(d);return}n++;up('workouts',d,n);let sv=0;const XC=isExcLog(l);
+    l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;if(+s.t){return}reps+=+s.r;if(!XC&&(!(+s.w>0)||exKind(exById(e.exId))==='bw')&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;if(!XC){const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}}});
       if(nm){if(exBest[e.exId])up('e1:'+nm,d,Math.round(exBest[e.exId]*10)/10);if(w1[nm])up('w1:'+nm,d,w1[nm])}
       if(e.subFor)flag('swap',d)});
     vol+=sv;up('volume',d,+(vol/1000).toFixed(2));up('sessVol',d,+(sv/1000).toFixed(2));up('sets',d,sets);up('reps',d,reps);
@@ -2540,16 +2546,16 @@ function exCardioKcal(ex,sec,km){const n=(ex&&ex.name||'').toLowerCase();const t
 const isTimed=ex=>!!ex&&(ex.timed===true||(ex.timed!==false&&/prancha|isometri|farmer/i.test(ex.name||'')));
 function parseTime(v){v=String(v||'').trim().toLowerCase().replace(',','.');if(!v)return '';let m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];m=v.match(/^(\d+(?:\.\d+)?)\s*min/);if(m)return Math.round(+m[1]*60);m=v.match(/^(\d+)/);return m?+m[1]:''}
 const fmtTime=t=>{t=+t||0;if(!t)return '';return t<60?`${t} s`:`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
-function bestTime(exId,before){let b=0;S.logs.forEach(l=>{if(before&&l.date>=before)return;l.entries.forEach(e=>{if(e.exId===exId)e.sets.forEach(s=>{if(s.done&&+s.t>b)b=+s.t})})});return b}
+function bestTime(exId,before){let b=0;S.logs.forEach(l=>{if(before&&l.date>=before||isExcLog(l))return;l.entries.forEach(e=>{if(e.exId===exId)e.sets.forEach(s=>{if(s.done&&+s.t>b)b=+s.t})})});return b}
 /* ============ Aquecimento e fantasma ============ */
 function warmupFor(e,ex,ei){if(!ex)return '';const D=S.draft;const W=+(e.sug&&e.sug.w)||Math.max(0,...e.sets.map(s=>+s.w||0));if(!W||W<25)return '';
   const pm=(musclesOf(ex).p||[]);const before=new Set();D.entries.slice(0,ei).forEach(x=>{const xe=exById(x.exId);(musclesOf(xe).p||[]).forEach(m=>before.add(m))});if(pm.length&&pm.every(m=>before.has(m)))return '';
   const eq=(ex.equip||'').toLowerCase();const bar=/barra|smith/.test(eq),db=/halter|kettle/.test(eq);const st=bar?2.5:db?2:5;const rd=v=>Math.max(bar?20:st,Math.round(v/st)*st);
   let steps=bar?[[.4,8],[.6,5],[.8,3]]:[[.5,10],[.75,5]];let out=steps.map(([p,r])=>[rd(W*p),r]).filter(([w],i,a)=>w<W&&(!i||w>a[i-1][0]));if(bar&&W>=50&&(!out.length||out[0][0]>20))out.unshift([20,10]);
   if(!out.length)return '';return `<div class="wu" title="Séries de aquecimento sugeridas antes da carga de trabalho de ${fmtN(W)} kg. Não contam no treino.">🔥 <b>Aquecimento</b> ${out.map(([w,r])=>`<span>${fmtN(w)}×${r}</span>`).join('')}<span class="mut small">${db?'kg por halter':'kg'} · depois ${fmtN(W)} kg</span></div>`}
-function ghostOf(exId,date,dayId){const ls=sortedLogs().filter(l=>l.date<date).reverse();const pick=ls.find(l=>l.dayId===dayId&&l.entries.some(e=>e.exId===exId))||ls.find(l=>l.entries.some(e=>e.exId===exId));
+function ghostOf(exId,date,dayId){if(isExcDate(date))return null;const ls=loadLogs().filter(l=>l.date<date).reverse();const pick=ls.find(l=>l.dayId===dayId&&l.entries.some(e=>e.exId===exId))||ls.find(l=>l.entries.some(e=>e.exId===exId));
   if(!pick)return null;const en=pick.entries.find(e=>e.exId===exId);const sets=en.sets.filter(s=>s.done&&s.r!==''&&s.r!=null);return sets.length?{date:pick.date,sets}:null}
-function ghostSession(D){const ls=sortedLogs().filter(l=>l.date<D.date).reverse();return ls.find(l=>l.dayId===D.dayId)||null}
+function ghostSession(D){if(isExcDate(D.date))return null;const ls=loadLogs().filter(l=>l.date<D.date).reverse();return ls.find(l=>l.dayId===D.dayId)||null}
 const volOf=l=>l.entries.reduce((a,e)=>a+e.sets.filter(s=>s.done).reduce((b,s)=>b+(+s.w||0)*(+s.r||0),0),0);
 function ghostLine(g){return g?`<div class="gh">👻 <b>Fantasma</b> <span class="mut">${fmtDM(g.date)}</span> ${g.sets.map(s=>+s.t?`<span>${s.t>=180&&!(+s.w>0)?fmtMin(s.t):fmtTime(s.t)}${+s.km?(s.km<1?' · '+Math.round(s.km*1000)+' m':' · '+fmtN(s.km,1)+' km'):''}${+s.w>0?' +'+fmtN(s.w)+' kg':''}</span>`:`<span>${+s.w>0?fmtN(s.w)+'×':''}${s.r}</span>`).join('')}</div>`:''}
 function ghostDelta(s,g,si){if(g&&+s.t){const o=g.sets[si];if(!o)return '<span class="gd up">novo</span>';const d=(+s.t)-(+o.t||0);return d?`<span class="gd ${d>0?'up':'dn'}" title="Tempo vs fantasma (${fmtTime(o.t)})">${d>0?'▲':'▼'}${Math.abs(d)} s</span>`:'<span class="gd eq">=</span>'}
@@ -2705,7 +2711,7 @@ function exPRHTML(e){if(exKind(e)==='carry'){const pr=e.pr||{};return `<div clas
      ${rk&&rk.lvl>=0?`${formBadge(rk.lvl)}<span class="mut small">poder ${fmtPL(plOf(rk.score))}</span>`:''}</div>
      <div class="mut small">${L?(L.type==='speed'?`Conta a velocidade média (distância ÷ tempo, mínimo 5 min). Super Saiyajin a partir de ${fmtN(L.t[2],1)} km/h${exKind(e)==='cm'?` (2.000 m em ${fmtMin(Math.round(2/L.t[2]*3600))})`:''}.`:`Conta o maior tempo contínuo. Super Saiyajin a partir de ${fmtMin(L.t[2])}.`):''}${cb.dur?` · registrado: ${fmtMin(cb.dur)}${cb.spd&&exKind(e)!=='ct'?' · '+fmtN(cb.spd,1)+' km/h':''}`:''}</div></div>`}
   if(isTimed(e)){const pr=e.pr||{};const bt=bestTime(e.id);return `<div class="expr" onclick="event.stopPropagation()"><div class="expr-r"><span class="expr-k">Seu máximo</span><input type="text" inputmode="numeric" placeholder="tempo" value="${fmtTime(pr.t)}" onchange="A.exPRT('${e.id}',this.value)">${(()=>{const rk=rankStd(e)?rankEx(e):null;return rk&&rk.lvl>=0?`${formBadge(rk.lvl)}<span class="mut small">poder ${fmtPL(plOf(rk.score))}</span>`:''})()}</div><div class="mut small">${bt?'Nos treinos: '+fmtTime(bt):'Sem registro nos treinos.'} · digite em segundos (45) ou minutos (1:30)</div></div>`}
-  const L=rankStd(e);const pr=e.pr||{};const h=exHistory(e.id);const hb=h.length?Math.max(...h.map(x=>x.e1rm)):0;const hr=(()=>{let r=0;S.logs.forEach(l=>l.entries.forEach(x=>{if(x.exId===e.id)x.sets.forEach(s=>{if(s.r&&!(+s.w>0))r=Math.max(r,+s.r)})}));return r})();const rk=L?rankEx(e):null;const reps=L&&L.type==='reps';
+  const L=rankStd(e);const pr=e.pr||{};const h=exHistory(e.id);const hb=h.length?Math.max(...h.map(x=>x.e1rm)):0;const hr=(()=>{let r=0;S.logs.forEach(l=>!isExcLog(l)&&l.entries.forEach(x=>{if(x.exId===e.id)x.sets.forEach(s=>{if(s.r&&!(+s.w>0))r=Math.max(r,+s.r)})}));return r})();const rk=L?rankEx(e):null;const reps=L&&L.type==='reps';
   return `<div class="expr" onclick="event.stopPropagation()"><div class="expr-r"><span class="expr-k">Seu máximo</span>
    ${exKind(e)==='bw'?`<input type="number" inputmode="numeric" min="0" step="1" placeholder="reps" value="${pr.r??''}" onchange="A.exPR('${e.id}','r',this.value)"><span class="mut">+</span>
    <input type="number" inputmode="decimal" min="0" step="0.5" placeholder="carga extra" value="${pr.w??''}" onchange="A.exPR('${e.id}','w',this.value)">`:`<input type="number" inputmode="decimal" min="0" step="0.5" placeholder="carga kg" value="${pr.w??''}" onchange="A.exPR('${e.id}','w',this.value)"><span class="mut">×</span>
