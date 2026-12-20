@@ -745,6 +745,21 @@ const VARIANT_PROGRAMS=[
  ['Treino curto (variante B)',[
   ['Curto — superior (B)','',[['Supino máquina',3,'10',90],['Puxada pegada fechada (triângulo)',3,'10',90],['Desenvolvimento na máquina',3,'10',90],['Rosca concentrada',2,'12',45],['Tríceps coice (kickback)',2,'12',45],['Pular corda',1,'10 min',0]]],
   ['Curto — inferior (B)','',[['Leg press unilateral',3,'10',90],['Stiff com halteres',3,'10',90],['Avanço reverso',2,'10',60],['Panturrilha unilateral com halter',3,'12-15',45],['Dead bug',3,'10',45],['Escada',1,'10 min',0]]]]]];
+const RETORNO={name:'Retorno pós-siso (21 a 27/12)',start:'2026-12-21',end:'2026-12-27',pct:.65,days:[
+ ['Superior A — retorno',1,[['Supino reto com barra',3,'6-8',150],['Remada curvada com barra',3,'8-10',120],['Desenvolvimento com halteres sentado',2,'10',90],['Puxada frente',2,'10',90],['Paralelas',2,'8-10',90],['Rosca direta com barra',2,'10-12',60]]],
+ ['Inferior A — retorno',2,[['Agachamento livre com barra',3,'6-8',150],['Leg press 45°',2,'10-12',120],['Mesa flexora',2,'12',60],['Cadeira extensora',2,'12-15',60],['Panturrilha em pé',3,'12-15',60],['Esteira',1,'15 min',0]]],
+ ['Superior B — retorno',3,[['Supino inclinado com halteres',3,'8-10',120],['Barra fixa',3,'6-8',120],['Elevação lateral com halteres',3,'12-15',60],['Remada baixa na polia',2,'10-12',90],['Peck deck (crucifixo máquina)',2,'12-15',60],['Tríceps corda',2,'12',60],['Rosca martelo',2,'12',60]]],
+ ['Inferior B — retorno',6,[['Levantamento terra',3,'5',180],['Agachamento búlgaro',2,'8-10',90],['Elevação pélvica (hip thrust)',2,'10-12',90],['Cadeira flexora',2,'12',60],['Panturrilha sentado',3,'12-15',60],['Bicicleta ergométrica',1,'15 min',0]]]]};
+function addRetorno(){if(S.retorno)return;const exId=n=>{const e=S.exercises.find(x=>x.name===n);return e?e.id:null};
+  let p=S.programs.find(x=>x.name===RETORNO.name);
+  if(!p){p={id:uid(),name:RETORNO.name,loadPct:RETORNO.pct,days:RETORNO.days.map(([dn,wd,items])=>({id:uid(),name:dn,weekday:wd,items:items.map(([n,sets,reps,rest])=>({id:uid(),exId:exId(n),sets,reps,rest,load:''})).filter(i=>i.exId)}))};S.programs.push(p)}
+  S.retorno={id:p.id,start:RETORNO.start,end:RETORNO.end,back:S.activeProgramId||null,on:false,off:false};}
+function retornoActive(d){const R=S.retorno;d=d||today();return !!(R&&d>=R.start&&d<=R.end&&S.programs.some(p=>p.id===R.id))}
+function retornoTick(){const R=S.retorno;if(!R)return false;const t=today();let ch=false;
+  if(!R.on&&t>=R.start&&t<=R.end&&S.programs.some(p=>p.id===R.id)){R.back=S.activeProgramId!==R.id?S.activeProgramId:R.back;S.activeProgramId=R.id;R.on=true;ch=true;
+    if(S.draft&&!S.draft.entries.some(e=>e.sets.some(x=>x.done)))S.draft=null}
+  if(!R.off&&t>R.end){if(S.activeProgramId===R.id&&R.back&&S.programs.some(p=>p.id===R.back)){S.activeProgramId=R.back;if(S.draft&&!S.draft.entries.some(e=>e.sets.some(x=>x.done)))S.draft=null}R.off=true;ch=true}
+  return ch}
 function addVariantPrograms(){
   const exId=n=>{const e=S.exercises.find(x=>x.name===n);return e?e.id:null};
   VARIANT_PROGRAMS.forEach(([name,days])=>{if(S.programs.some(p=>p.name===name))return;
@@ -790,6 +805,8 @@ function normalize(){const d=seed();let mig=false;for(const k of Object.keys(d))
     [['Supino reto com barra',90,5],['Leg press 45°',300,10],['Remada curvada com barra',95,6],['Supino inclinado com halteres',30,8],['Barra fixa',0,0]].forEach(([n,t,r])=>{const id=bn(n);if(id&&t&&!S.goalsLift.some(g=>g.exId===id&&+g.reps===r))S.goalsLift.push({id:uid(),exId:id,target:t,reps:r})});
     S.goalsFix3=true;mig=true}
   if(!S.exV2){EXTRA_EX.forEach(([n,g,eq,mm])=>{if(!S.exercises.some(e=>e.name===n))S.exercises.push({id:uid(),name:n,group:g,equip:eq,notes:'',muscles:parseM(mm)})});S.exV2=true;mig=true}
+  if(!S.retornoSiso){addRetorno();S.retornoSiso=true;mig=true}
+  if(retornoTick())mig=true;
   if(!S.progVarB){addVariantPrograms();S.programs.forEach(p=>p.days.forEach(d=>d.items.forEach(i=>{const e=exById(i.exId);if(e&&/farmer/i.test(e.name)&&/m$/.test(String(i.reps).trim()))i.reps=String(i.reps).replace(/\s*m$/,' s')})));S.progVarB=true;mig=true}
   if(!S.foods){S.foods=FOODS.map(f=>({id:uid(),...f}));mig=true}
   if(!S.dietV3){
@@ -804,6 +821,7 @@ function normalize(){const d=seed();let mig=false;for(const k of Object.keys(d))
     S.dietV3=true;mig=true}
   if(!S.block){S.block={start:today(),weeks:8,n:1};mig=true}
   if(!S.blockFix1){S.block.start='2026-11-16';S.blockFix1=true;mig=true}
+  if(!S.blockShiftSiso){if(S.block&&S.block.start&&S.block.start<='2026-12-14')S.block.start=addDays(S.block.start,14);S.blockShiftSiso=true;mig=true}
   if(!S.settings.measEvery){S.settings.measEvery=7;mig=true}
   if(!Array.isArray(S.presets)){S.presets=DEFAULT_PRESETS();mig=true}
   return mig}
@@ -1167,7 +1185,7 @@ TABS.unshift(['inicio','Início','Sala do Tempo']);
 if(IS_WEB)TABS.splice(4,0,['timer','Timer','Cronômetro de descanso e intervalos']);
 const UI={troCat:'',troShow:'all',exMode:'meu',libLimit:36,libEq:'',libOpen:null,offSel:null,presetEdit:null,pendingRender:false,foodCat:'',foodQ:'',mb:null,dietMonth:today().slice(0,7),planEdit:null,progTable:null,exMuscle:'',exSel:null,mm:{p:[],s:[]},tab:'inicio',calMonth:today().slice(0,7),dietDate:today(),measField:'peso',exGroup:'',exSearch:'',chartEx:null,progId:null};
 function go(t){UI.tab=t;render();$('#view').scrollTop=0;window.scrollTo(0,0)}
-function render(){
+function render(){if(typeof S!=='undefined'&&S&&retornoTick())save();
   {const k=JSON.stringify(look());if(k!==render._lk){render._lk=k;applyLook()}}
   $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="nav ${UI.tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
   const t=TABS.find(x=>x[0]===UI.tab);$('#ttl').textContent=t[1];$('#sub').textContent=t[2];
@@ -1240,6 +1258,7 @@ function suggest(exId,item,before){
   let sets=le.e.sets.filter(s=>s.done&&s.w!==''&&s.r!=='');if(!sets.length)sets=le.e.sets.filter(s=>s.w!==''&&s.r!=='');
   const w=Math.max(...sets.map(s=>+s.w));const top=repTop(item?item.reps:le.e.target);const need=item?+item.sets:le.e.sets.length;
   const atW=sets.filter(s=>+s.w===w);
+  {const P=activeProgram();if(P&&P.loadPct&&retornoActive()&&isFinite(w)&&w>0){const r=Math.max(inc,Math.round(w*P.loadPct/inc)*inc);return{w:r,why:`Semana de retorno: ${Math.round(P.loadPct*100)}% da sua última carga (${fmtN(w)} kg). Sem ir até a falha e sem prender a respiração.`,up:false}}}
   if(top&&atW.length>=need&&atW.every(s=>+s.r>=top))return{w:w+inc,why:`Bateu ${top} reps em todas as séries com ${fmtN(w)} kg: suba ${fmtN(inc)} kg`,up:true};
   return{w,why:top?`Repita ${fmtN(w)} kg até fazer ${top} reps em todas as séries`:`Repita ${fmtN(w)} kg`,up:false};
 }
@@ -1756,7 +1775,7 @@ function homeC(){const H=homeData(),T=trainTxt(H),kd=kgDelta(H);const best=H.goa
      <div class="hC-title metal">SALA</div><div class="hC-sub">DO TEMPO</div>
      <div class="hC-hello">${H.greet}, ${esc(H.name)} · ${H.dateTxt}</div>
      ${pauseAt(H.t)?pauseCard('home'):''}
-     <div class="hC-today"><span class="hC-tag">${H.day?'HOJE':'PRÓXIMO'}</span>${esc(T.n)}${H.b?` <span class="mut">· Bloco ${H.b.n}, semana ${Math.min(H.b.wk,H.b.weeks)}/${H.b.weeks}</span>`:''}</div>
+     <div class="hC-today"><span class="hC-tag">${H.day?'HOJE':'PRÓXIMO'}</span>${esc(T.n)}${retornoActive(H.t)?` <span class="mut">· semana de retorno</span>`:H.b?` <span class="mut">· Bloco ${H.b.n}, semana ${Math.min(H.b.wk,H.b.weeks)}/${H.b.weeks}</span>`:''}</div>
      <div class="row" style="justify-content:center;gap:12px;margin-top:22px"><button class="btn red hC-cta" onclick="${H.day?'A.startToday()':`go('treinos')`}">${H.day?'Começar treino':'Ver treinos'}</button><button class="btn ghost hC-cta" onclick="UI.dietDate=today();go('dieta')">Dieta de hoje</button></div>
    </div>
    <div class="hC-tiles">${tiles.map(([k,n,s])=>`<button class="hC-tile" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><b>${n}</b><span>${s}</span></button>`).join('')}</div>
