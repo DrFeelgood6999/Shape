@@ -479,6 +479,8 @@ body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .wds button:hover{border-color:#5b616a;color:var(--txt,#e8eaed)}.wds button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:800}
 .wds.sm button{width:24px;height:24px;font-size:11px;border-radius:7px}
 @media(max-width:700px){.tli{flex-wrap:wrap;gap:8px}.tli-n{min-width:100%}.tli-b{min-width:0}}
+.nf{font-size:12.5px;margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
+.nf-k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-right:4px}.nf.ok{border-color:rgba(76,208,122,.5);background:rgba(76,208,122,.08)}
 </style>
 </head>
 <body>
@@ -698,7 +700,7 @@ function setStatus(){const el=$('#saved');if(!el)return;const cs=CLOUD.state;
   el.classList.toggle('warn',warn);el.textContent=t;el.title=CLOUD.err||'';
   const f=$('#sideFoot');if(f)f.innerHTML=IS_PC?`Dados salvos no PC (AppData › Roaming › Meus Programas)${clReady()?' e na nuvem':''}.<br>Backup automático todo dia.`:`Dados salvos neste aparelho e na nuvem.`}
 function cacheLocal(dirty){try{localStorage.setItem(LS,JSON.stringify(S));if(dirty)localStorage.setItem(LS+'.dirty','1');else localStorage.removeItem(LS+'.dirty')}catch(e){}}
-function save(){if(typeof troSched==='function'&&!troBusy)troSched();S.savedAt=Date.now();delete S._seedOnly;cacheLocal(true);if(IS_PC){NET.pending=true;clearTimeout(NET.timer);NET.timer=setTimeout(push,350)}cloudMark();setStatus()}
+function save(){EXC_C=null;if(typeof troSched==='function'&&!troBusy)troSched();S.savedAt=Date.now();delete S._seedOnly;cacheLocal(true);if(IS_PC){NET.pending=true;clearTimeout(NET.timer);NET.timer=setTimeout(push,350)}cloudMark();setStatus()}
 async function push(){try{const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(S)});if(!r.ok)throw 0;NET.ok=true;NET.pending=false;cacheLocal(false)}catch(e){NET.ok=false}setStatus()}
 async function pull(){const r=await fetch('/api/data',{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('http '+r.status);return r.json()}
 const EXTRA_PROGRAMS=[
@@ -923,7 +925,14 @@ const e1rm=(w,r)=>{w=Number(w);r=Number(r);if(!w||!r)return 0;return r===1?w:w*(
 const sortedLogs=()=>S.logs.slice().sort((a,b)=>a.date<b.date?-1:1);
 const isExcDate=d=>!!(S.retorno&&d&&d>=S.retorno.start&&d<=S.retorno.end);
 const isExcLog=l=>!!(l&&(l.exc||isExcDate(l.date)));
-const loadLogs=()=>sortedLogs().filter(l=>!isExcLog(l));
+let EXC_C=null;
+function entryBest(e){let w=0,r=0,t=0;e.sets.forEach(x=>{if(!x.done&&!(x.w!==''&&x.w!=null))return;const ww=+x.w||0,rr=+x.r||0;if(ww>0&&rr>0)w=Math.max(w,e1rm(ww,rr));else if(rr)r=Math.max(r,rr);if(+x.t)t=Math.max(t,+x.t)});return{w,r,t}}
+function excBeats(l,e){EXC_C=EXC_C||{};const k=l.id+'|'+e.exId;if(k in EXC_C)return EXC_C[k];const b=entryBest(e);let pw=0,pr=0,pt=0,any=false;
+  S.logs.forEach(o=>{if(o.date>=l.date||isExcLog(o))return;o.entries.forEach(x=>{if(x.exId!==e.exId)return;any=true;const q=entryBest(x);pw=Math.max(pw,q.w);pr=Math.max(pr,q.r);pt=Math.max(pt,q.t)})});
+  const m=exManual&&exManual(e.exId);if(m&&(!m.d||m.d<l.date)){any=true;if(+m.w>0&&+m.r>0)pw=Math.max(pw,e1rm(m.w,m.r));else if(+m.r)pr=Math.max(pr,+m.r);if(+m.t)pt=Math.max(pt,+m.t)}
+  const ok=!any||(b.w>0?b.w>pw:b.t>0?b.t>pt:b.r>pr);return EXC_C[k]=ok}
+const excSkip=(l,e)=>isExcLog(l)&&!excBeats(l,e);
+const loadLogs=()=>sortedLogs().map(l=>isExcLog(l)?Object.assign({},l,{entries:l.entries.filter(e=>excBeats(l,e))}):l).filter(l=>l.entries.length);
 function exHistory(exId){
   const out=[];if(isTimed(exById(exId)))return out;
   loadLogs().forEach(l=>l.entries.filter(e=>e.exId===exId).forEach(e=>{
@@ -1202,7 +1211,7 @@ TABS.unshift(['inicio','Início','Sala do Tempo']);
 if(IS_WEB)TABS.splice(4,0,['timer','Timer','Cronômetro de descanso e intervalos']);
 const UI={troCat:'',troShow:'all',exMode:'meu',libLimit:36,libEq:'',libOpen:null,offSel:null,presetEdit:null,pendingRender:false,foodCat:'',foodQ:'',mb:null,dietMonth:today().slice(0,7),planEdit:null,progTable:null,exMuscle:'',exSel:null,mm:{p:[],s:[]},tab:'inicio',calMonth:today().slice(0,7),dietDate:today(),measField:'peso',exGroup:'',exSearch:'',chartEx:null,progId:null};
 function go(t){UI.tab=t;render();$('#view').scrollTop=0;window.scrollTo(0,0)}
-function render(){if(typeof S!=='undefined'&&S&&retornoTick())save();
+function render(){EXC_C=null;if(typeof S!=='undefined'&&S&&retornoTick())save();
   {const k=JSON.stringify(look());if(k!==render._lk){render._lk=k;applyLook()}}
   $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="nav ${UI.tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
   const t=TABS.find(x=>x[0]===UI.tab);$('#ttl').textContent=t[1];$('#sub').textContent=t[2];
@@ -1275,7 +1284,7 @@ function suggest(exId,item,before){
   let sets=le.e.sets.filter(s=>s.done&&s.w!==''&&s.r!=='');if(!sets.length)sets=le.e.sets.filter(s=>s.w!==''&&s.r!=='');
   const w=Math.max(...sets.map(s=>+s.w));const top=repTop(item?item.reps:le.e.target);const need=item?+item.sets:le.e.sets.length;
   const atW=sets.filter(s=>+s.w===w);
-  if(isExcDate(before||today())&&isFinite(w)&&w>0){const pc=(S.retorno&&S.retorno.pct)||RETORNO.pct;const r=Math.max(inc,Math.round(w*pc/inc)*inc);return{w:r,why:`Semana de retorno: ${Math.round(pc*100)}% da sua última carga normal (${fmtN(w)} kg). Não conta para recordes nem para a progressão.`,up:false}}
+  if(isExcDate(before||today())&&isFinite(w)&&w>0){const pc=(S.retorno&&S.retorno.pct)||RETORNO.pct;const r=Math.max(inc,Math.round(w*pc/inc)*inc);return{w:r,why:`Semana de retorno: ${Math.round(pc*100)}% da sua última carga normal (${fmtN(w)} kg). Se você passar da sua melhor marca, ela conta como recorde normalmente.`,up:false}}
   if(top&&atW.length>=need&&atW.every(s=>+s.r>=top))return{w:w+inc,why:`Bateu ${top} reps em todas as séries com ${fmtN(w)} kg: suba ${fmtN(inc)} kg`,up:true};
   return{w,why:top?`Repita ${fmtN(w)} kg até fazer ${top} reps em todas as séries`:`Repita ${fmtN(w)} kg`,up:false};
 }
@@ -1299,7 +1308,7 @@ function prEvents(){const best={},ev=[];loadLogs().forEach(l=>{l.entries.forEach
   if(pb){if(b.v>pb.v+0.05)ev.push({date:l.date,exId:e.exId,kind:'1rm',w:b.w,r:b.r,v:b.v,prev:pb.v});else if(mw>pb.w)ev.push({date:l.date,exId:e.exId,kind:'carga',w:mw,v:b.v,prev:pb.w})}
   best[e.exId]={v:Math.max(pb?pb.v:0,b.v),w:Math.max(pb?pb.w:0,mw)}})});return ev}
 const prText=e=>e.kind==='1rm'?`${esc(exName(e.exId))}: ${fmtN(e.w)} kg × ${e.r} — 1RM estimado ${fmtN(e.v,1)} kg (antes ${fmtN(e.prev,1)})`:`${esc(exName(e.exId))}: maior carga ${fmtN(e.w)} kg (antes ${fmtN(e.prev)})`;
-function bestBefore(exId,date){let v=0;S.logs.forEach(l=>{if(l.date>=date||isExcLog(l))return;l.entries.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(x=>{if(x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null)v=Math.max(v,e1rm(x.w,x.r))})})});return v}
+function bestBefore(exId,date){let v=0;S.logs.forEach(l=>{if(l.date>=date)return;l.entries.forEach(e=>{if(e.exId!==exId||excSkip(l,e))return;e.sets.forEach(x=>{if(x.w!==''&&x.r!==''&&x.w!=null&&x.r!=null)v=Math.max(v,e1rm(x.w,x.r))})})});return v}
 function alertsHTML(){
   const t=today(),segs=[];const b=blockWeek(t);
   const ring=(n,tot,txt)=>`<svg class="sring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#24272c" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="url(#sgr)" stroke-width="4" pathLength="${tot}" stroke-dasharray="${Math.min(n,tot)} ${tot}" transform="rotate(-90 20 20)" stroke-linecap="round"/><text x="20" y="24" text-anchor="middle">${txt}</text></svg>`;
@@ -1375,7 +1384,7 @@ function sessionHTML(){
    </div>
    <div class="tlist">${rows}<p class="mut small" style="margin:2px 2px 0">Toque nas letras para marcar em que dias da semana cada treino cai${SP!==p?' (vale quando este programa estiver ativo)':''}.</p></div>
    ${(()=>{const rc=recoveryConflict(D.date,D.entries.map(e=>e.exId));return rc?`<div class="alert red"><div><b>Recuperação:</b> ${esc(mNames(rc.muscles))} ${rc.muscles.length>1?'foram trabalhados':'foi trabalhado'} no dia anterior (${esc(rc.log.dayName)}). O ideal são 48 h para o mesmo músculo.</div></div>`:''})()}
-   ${isExcDate(D.date)?`<div class="alert" style="border-color:rgba(90,230,175,.45);background:rgba(30,140,110,.12)"><div><b style="color:#5ae6af">Semana de retorno (pós-siso):</b> cargas sugeridas em ${Math.round(((S.retorno&&S.retorno.pct)||RETORNO.pct)*100)}% da última carga normal. Este período é de exceção: não altera seus recordes, o poder de luta nem as próximas cargas sugeridas.</div></div>`:''}
+   ${isExcDate(D.date)?`<div class="alert" style="border-color:rgba(90,230,175,.45);background:rgba(30,140,110,.12)"><div><b style="color:#5ae6af">Semana de retorno (pós-siso):</b> cargas sugeridas em ${Math.round(((S.retorno&&S.retorno.pct)||RETORNO.pct)*100)}% da última carga normal. Cargas abaixo do que você já fez não contam para recordes, poder de luta nem próximas sugestões; se passar da sua melhor marca (ou for exercício novo), conta normalmente.</div></div>`:''}
    ${(()=>{const b=blockWeek(D.date);return b&&b.deload?`<div class="alert red"><div><b>Semana leve (semana ${b.wk} do Bloco ${b.n}):</b> faça metade das séries; as cargas sugeridas já estão 10% menores.</div></div>`:''})()}
    ${D.fromLog?'<div class="note">Este treino já está salvo. Alterações só valem depois de “Salvar treino”.</div>':''}
    ${IS_WEB?`<label class="tg" style="margin:6px 0"><input type="checkbox" ${S.settings.autoRest!==false?'checked':''} onchange="A.setAutoRest(this.checked)">Iniciar o descanso automaticamente ao marcar uma série</label>`:''}
@@ -1387,7 +1396,7 @@ function sessionHTML(){
        <span class="mut small">${cardioMode(ex)==='time'?(/min|:|h/i.test(e.target||'')?`alvo ${esc(e.target)}`:'tempo e distância'):`alvo ${esc(e.target||'—')}${isTimed(ex)?'':' reps'} · descanso ${fmtSec(e.rest)}`}</span>${e.sug&&e.sug.w!=null?`<span class="badge ${e.sug.up?'red':''}" title="${esc(e.sug.why)}">${e.sug.up?'▲ ':''}sugerido ${fmtN(e.sug.w)} kg</span>`:''}<span class="sp"></span>
        ${IS_WEB?`<button class="btn sm ghost" onclick="A.tQuick(${e.rest||90})">⏱ ${fmtSec(e.rest||90)}</button>`:''}<button class="btn sm ghost" title="Trocar por um exercício equivalente" onclick="A.subOpen(${ei})">⇄ Trocar</button><button class="btn sm danger icon" title="Remover exercício da sessão" onclick="A.delEntry(${ei})">✕</button></div>
      ${e.subFor&&exById(e.subFor)?`<div class="mut small" style="margin:-2px 0 6px">Substituindo <b style="color:var(--silver)">${esc(exName(e.subFor))}</b></div>`:''}
-     ${warmupFor(e,ex,ei)}${ghostLine(G[ei])}
+     ${warmupFor(e,ex,ei)}${ghostLine(G[ei])}${nextFormLine(e,ex)}
      ${cardioMode(ex)==='time'?`<table class="t"><tr><th style="width:60px">Série</th><th>Tempo</th>${exKind(ex)==='ckm'?'<th>Distância (km)</th>':exKind(ex)==='cm'?'<th>Distância (m)</th>':''}<th>Calorias</th><th style="width:60px">Feito</th></tr>
      ${e.sets.map((s,si)=>`<tr class="${s.done?'done':''}"><td>${si+1}</td>
        <td><input type="text" inputmode="numeric" value="${fmtMin(s.t)}" placeholder="min (ex.: 20 ou 20:30)" onchange="A.setCardio(${ei},${si},'t',this.value)"></td>
@@ -1958,7 +1967,7 @@ const RANK_RULES=[
  [/crucifixo invertido com halteres/,'x',.1],[/crucifixo invertido/,'x',.35],[/crucifixo inclinado/,'x',.2],[/crucifixo com halteres/,'x',.22],[/peck deck/,'x',.6],[/crossover/,'x',.3],[/pullover/,'x',.3],
  [/pulldown/,'x',.45],[/puxada/,'x',.85],[/remada cavalinho/,'x',.8],[/remada curvada|remada no smith/,'x',.85],[/remada (serrote|unilateral)/,'x',.4],[/remada baixa|remada articulada/,'x',.8],
  [/encolhimento com barra/,'x',1.2],[/encolhimento com halteres/,'x',.45],[/remada alta/,'x',.5],[/face pull/,'x',.4],
- [/panturrilha no leg press/,'x',2],[/leg press unilateral/,'x',1.4],[/leg press/,'x',2.5],[/hack/,'x',1.5],[/agachamento no smith com pés/,'x',1.3],[/agachamento no smith|box squat/,'x',1.4],
+ [/panturrilha no leg press/,'x',2],[/leg press unilateral/,'x',1],[/leg press/,'x',2.5],[/hack/,'x',1.5],[/agachamento no smith com pés/,'x',1.3],[/agachamento no smith|box squat/,'x',1.4],
  [/agachamento sumô/,'x',.5],[/agachamento goblet/,'x',.4],[/agachamento búlgaro/,'x',.3],[/afundo no smith/,'x',.8],[/afundo|passada|avanço|subida no banco/,'x',.3],
  [/cadeira extensora/,'x',1],[/cadeira adutora|abdução/,'x',.9],[/flexora em pé/,'x',.25],[/flexora/,'x',.7],[/stiff com halteres/,'x',.45],[/stiff/,'x',1.25],[/bom dia/,'x',.75],
  [/terra sumô/,'x',1.75],[/hexagonal/,'x',1.9],[/elevação pélvica/,'x',1.5],[/coice na máquina/,'x',.4],[/glúteo na polia/,'x',.2],
@@ -1978,7 +1987,7 @@ function rankStd(ex){const ex0=RANK_LIFTS.find(L=>L.name===ex.name);if(ex0)retur
   if(rule[1]==='s')return{name:ex.name,label:ex.name,type:'speed',t:RANK_X.map(k=>+(k*rule[2]).toFixed(2))};if(rule[1]==='d')return{name:ex.name,label:ex.name,type:'dur',t:RANK_X.map(k=>Math.round(k*rule[2]))};
   return rule[1]==='r'?{name:ex.name,label:ex.name,type:'reps',t:RANK_R.map(k=>Math.max(k?1:0,Math.round(k*rule[2])))}:{name:ex.name,label:ex.name,type:'ratio',t:RANK_X.map(k=>+(k*rule[2]).toFixed(3))}}
 function bodyW(){const ms=measSorted().filter(m=>+m.peso>0);return ms.length?+ms[ms.length-1].peso:0}
-function maxReps(exId){const pr=exManual(exId);let r=pr&&(!(+pr.w>0)||exKind(exById(exId))==='bw')?+pr.r||0:0;S.logs.forEach(l=>!isExcLog(l)&&l.entries.forEach(e=>{if(e.exId!==exId)return;e.sets.forEach(s=>{if(s.r!==''&&s.r!=null&&(s.done||s.w===''||s.w==null||+s.w===0))r=Math.max(r,+s.r)})}));return r}
+function maxReps(exId){const pr=exManual(exId);let r=pr&&(!(+pr.w>0)||exKind(exById(exId))==='bw')?+pr.r||0:0;S.logs.forEach(l=>l.entries.forEach(e=>{if(e.exId!==exId||excSkip(l,e))return;e.sets.forEach(s=>{if(s.r!==''&&s.r!=null&&(s.done||s.w===''||s.w==null||+s.w===0))r=Math.max(r,+s.r)})}));return r}
 const CD_MAP={'Corrida':'Corrida','Futebol':'Esporte','Futsal':'Esporte','Basquete':'Esporte','Vôlei':'Esporte','Tênis':'Esporte','Beach tennis':'Esporte','Luta / artes marciais':'Esporte','HIIT':'Esporte','Outro':'Esporte','Esteira':'Esteira','Bike ergométrica':'Bicicleta ergométrica','Bicicleta':'Bicicleta ergométrica','Elíptico':'Elíptico','Escada':'Escada','Pular corda':'Pular corda','Remo ergômetro':'Remo ergômetro'};
 function cardioBest(exId,upto){const ex=exById(exId);let spd=0,dur=0;const add=(t,km)=>{t=+t||0;km=+km||0;if(t>dur)dur=t;if(km&&t>=300){const v=km/(t/3600);if(v>spd&&v<60)spd=v}};
   S.logs.forEach(l=>{if(upto&&l.date>upto)return;l.entries.forEach(e=>{if(e.exId===exId)e.sets.forEach(s=>{if(s.done&&+s.t)add(s.t,s.km)})})});
@@ -2421,8 +2430,8 @@ function troCompute(){
   const man=S.exercises.filter(e=>e.pr&&+e.pr.r>0).map(e=>({date:e.pr.d||T0,man:1,entries:[{exId:e.id,sets:[{w:+e.pr.w||0,r:+e.pr.r||1,done:true}]}]}));
   const cdev=(S.cardio||[]).map(c=>({date:c.date,man:1,entries:[]})).concat(S.exercises.filter(e=>e.pr&&+e.pr.t>0).map(e=>({date:e.pr.d||T0,man:1,entries:[]})));
   const evs=logs.concat(man,cdev).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.man?1:0)-(y.man?1:0));
-  evs.forEach(l=>{const d=l.date;if(l.man){manApply(l);formCalc(d);return}n++;up('workouts',d,n);let sv=0;const XC=isExcLog(l);
-    l.entries.forEach(e=>{const nm=exN(e.exId);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;if(+s.t){return}reps+=+s.r;if(!XC&&(!(+s.w>0)||exKind(exById(e.exId))==='bw')&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;if(!XC){const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}}});
+  evs.forEach(l=>{const d=l.date;if(l.man){manApply(l);formCalc(d);return}n++;up('workouts',d,n);let sv=0;
+    l.entries.forEach(e=>{const nm=exN(e.exId),XC=excSkip(l,e);e.sets.forEach(s=>{if(!(s.done&&s.r))return;sets++;if(+s.t){return}reps+=+s.r;if(!XC&&(!(+s.w>0)||exKind(exById(e.exId))==='bw')&&nm){mr[nm]=Math.max(mr[nm]||0,+s.r);up('mr:'+nm,d,mr[nm])}if(+s.w>0){sv+=s.w*s.r;if(!XC){const v=e1rm(s.w,s.r);if(v>(exBest[e.exId]||0))exBest[e.exId]=v;if(+s.w>(w1[nm]||0))w1[nm]=+s.w}}});
       if(nm){if(exBest[e.exId])up('e1:'+nm,d,Math.round(exBest[e.exId]*10)/10);if(w1[nm])up('w1:'+nm,d,w1[nm])}
       if(e.subFor)flag('swap',d)});
     vol+=sv;up('volume',d,+(vol/1000).toFixed(2));up('sessVol',d,+(sv/1000).toFixed(2));up('sets',d,sets);up('reps',d,reps);
@@ -2561,7 +2570,7 @@ function exCardioKcal(ex,sec,km){const n=(ex&&ex.name||'').toLowerCase();const t
 const isTimed=ex=>!!ex&&(ex.timed===true||(ex.timed!==false&&/prancha|isometri|farmer/i.test(ex.name||'')));
 function parseTime(v){v=String(v||'').trim().toLowerCase().replace(',','.');if(!v)return '';let m=v.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];m=v.match(/^(\d+(?:\.\d+)?)\s*min/);if(m)return Math.round(+m[1]*60);m=v.match(/^(\d+)/);return m?+m[1]:''}
 const fmtTime=t=>{t=+t||0;if(!t)return '';return t<60?`${t} s`:`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
-function bestTime(exId,before){let b=0;S.logs.forEach(l=>{if(before&&l.date>=before||isExcLog(l))return;l.entries.forEach(e=>{if(e.exId===exId)e.sets.forEach(s=>{if(s.done&&+s.t>b)b=+s.t})})});return b}
+function bestTime(exId,before){let b=0;S.logs.forEach(l=>{if(before&&l.date>=before)return;l.entries.forEach(e=>{if(e.exId===exId&&!excSkip(l,e))e.sets.forEach(s=>{if(s.done&&+s.t>b)b=+s.t})})});return b}
 /* ============ Aquecimento e fantasma ============ */
 function warmupFor(e,ex,ei){if(!ex)return '';const D=S.draft;const W=+(e.sug&&e.sug.w)||Math.max(0,...e.sets.map(s=>+s.w||0));if(!W||W<25)return '';
   const pm=(musclesOf(ex).p||[]);const before=new Set();D.entries.slice(0,ei).forEach(x=>{const xe=exById(x.exId);(musclesOf(xe).p||[]).forEach(m=>before.add(m))});if(pm.length&&pm.every(m=>before.has(m)))return '';
@@ -2572,6 +2581,15 @@ function ghostOf(exId,date,dayId){if(isExcDate(date))return null;const ls=loadLo
   if(!pick)return null;const en=pick.entries.find(e=>e.exId===exId);const sets=en.sets.filter(s=>s.done&&s.r!==''&&s.r!=null);return sets.length?{date:pick.date,sets}:null}
 function ghostSession(D){if(isExcDate(D.date))return null;const ls=loadLogs().filter(l=>l.date<D.date).reverse();return ls.find(l=>l.dayId===D.dayId)||null}
 const volOf=l=>l.entries.reduce((a,e)=>a+e.sets.filter(s=>s.done).reduce((b,s)=>b+(+s.w||0)*(+s.r||0),0),0);
+function nextFormLine(e,ex){if(!ex)return '';const R=rankEx(ex);if(!R||R.lvl<0)return '';
+  if(R.next==null)return `<div class="nf"><span class="nf-k">Forma</span> <b style="color:${FORMS[R.lvl].c}">${FORMS[R.lvl].n}</b> <span class="mut">· forma máxima neste exercício</span></div>`;
+  const F=FORMS[R.lvl+1],L=R.L,done=e.sets.filter(s=>s.done);let txt='',ok=false;
+  if(L.type==='ratio'){const bw=bodyW(),T=R.next*bw;const tr=String(e.target||'').match(/\d+/);const r=Math.min(12,Math.max(1,tr?+tr[0]:5));const inc=T<40?1:2.5;const w=Math.ceil(T/(r===1?1:1+r/30)/inc)*inc;
+    const today=done.reduce((m,s)=>Math.max(m,e1rm(s.w,s.r)),0);ok=today>=T;txt=ok?`você passou de ${fmtN(T,1)} kg de 1RM estimado hoje!`:`${fmtN(w)} kg × ${r} (1RM est. ${fmtN(Math.round(T))} kg · faltam ${fmtN(R.need)} kg no seu melhor)`}
+  else if(L.type==='reps'){const best=done.reduce((m,s)=>Math.max(m,+s.r||0),0);ok=best>=R.next;txt=ok?`você chegou a ${R.next} repetições hoje!`:`${R.next} repetições seguidas (faltam ${R.need})`}
+  else if(L.type==='dur'){const best=done.reduce((m,s)=>Math.max(m,+s.t||0),0);ok=best>=R.next;txt=ok?'você bateu o tempo hoje!':`${fmtMin?fmtMin(R.next):R.next+' s'} (faltam ${R.need} s)`}
+  else if(L.type==='speed'){txt=`${fmtN(R.next,1)} km/h de média (faltam ${fmtN(R.need,1)} km/h)`}
+  return `<div class="nf ${ok?'ok':''}"><span class="nf-k">Próxima forma</span> <b style="color:${F.c}">${F.n}</b> <span class="mut">·</span> ${ok?'✓ ':''}${txt}</div>`}
 function ghostLine(g){return g?`<div class="gh">👻 <b>Fantasma</b> <span class="mut">${fmtDM(g.date)}</span> ${g.sets.map(s=>+s.t?`<span>${s.t>=180&&!(+s.w>0)?fmtMin(s.t):fmtTime(s.t)}${+s.km?(s.km<1?' · '+Math.round(s.km*1000)+' m':' · '+fmtN(s.km,1)+' km'):''}${+s.w>0?' +'+fmtN(s.w)+' kg':''}</span>`:`<span>${+s.w>0?fmtN(s.w)+'×':''}${s.r}</span>`).join('')}</div>`:''}
 function ghostDelta(s,g,si){if(g&&+s.t){const o=g.sets[si];if(!o)return '<span class="gd up">novo</span>';const d=(+s.t)-(+o.t||0);return d?`<span class="gd ${d>0?'up':'dn'}" title="Tempo vs fantasma (${fmtTime(o.t)})">${d>0?'▲':'▼'}${Math.abs(d)} s</span>`:'<span class="gd eq">=</span>'}
   if(g&&!(+s.w>0)&&s.r!==''&&s.r!=null){const o=g.sets[si];if(!o)return '<span class="gd up">novo</span>';if(!(+o.w>0)){const d=(+s.r)-(+o.r);return d?`<span class="gd ${d>0?'up':'dn'}" title="Repetições vs fantasma (${o.r})">${d>0?'▲':'▼'}${Math.abs(d)}</span>`:'<span class="gd eq">=</span>'}}
@@ -2726,7 +2744,7 @@ function exPRHTML(e){if(exKind(e)==='carry'){const pr=e.pr||{};return `<div clas
      ${rk&&rk.lvl>=0?`${formBadge(rk.lvl)}<span class="mut small">poder ${fmtPL(plOf(rk.score))}</span>`:''}</div>
      <div class="mut small">${L?(L.type==='speed'?`Conta a velocidade média (distância ÷ tempo, mínimo 5 min). Super Saiyajin a partir de ${fmtN(L.t[2],1)} km/h${exKind(e)==='cm'?` (2.000 m em ${fmtMin(Math.round(2/L.t[2]*3600))})`:''}.`:`Conta o maior tempo contínuo. Super Saiyajin a partir de ${fmtMin(L.t[2])}.`):''}${cb.dur?` · registrado: ${fmtMin(cb.dur)}${cb.spd&&exKind(e)!=='ct'?' · '+fmtN(cb.spd,1)+' km/h':''}`:''}</div></div>`}
   if(isTimed(e)){const pr=e.pr||{};const bt=bestTime(e.id);return `<div class="expr" onclick="event.stopPropagation()"><div class="expr-r"><span class="expr-k">Seu máximo</span><input type="text" inputmode="numeric" placeholder="tempo" value="${fmtTime(pr.t)}" onchange="A.exPRT('${e.id}',this.value)">${(()=>{const rk=rankStd(e)?rankEx(e):null;return rk&&rk.lvl>=0?`${formBadge(rk.lvl)}<span class="mut small">poder ${fmtPL(plOf(rk.score))}</span>`:''})()}</div><div class="mut small">${bt?'Nos treinos: '+fmtTime(bt):'Sem registro nos treinos.'} · digite em segundos (45) ou minutos (1:30)</div></div>`}
-  const L=rankStd(e);const pr=e.pr||{};const h=exHistory(e.id);const hb=h.length?Math.max(...h.map(x=>x.e1rm)):0;const hr=(()=>{let r=0;S.logs.forEach(l=>!isExcLog(l)&&l.entries.forEach(x=>{if(x.exId===e.id)x.sets.forEach(s=>{if(s.r&&!(+s.w>0))r=Math.max(r,+s.r)})}));return r})();const rk=L?rankEx(e):null;const reps=L&&L.type==='reps';
+  const L=rankStd(e);const pr=e.pr||{};const h=exHistory(e.id);const hb=h.length?Math.max(...h.map(x=>x.e1rm)):0;const hr=(()=>{let r=0;S.logs.forEach(l=>l.entries.forEach(x=>{if(x.exId===e.id&&!excSkip(l,x))x.sets.forEach(s=>{if(s.r&&!(+s.w>0))r=Math.max(r,+s.r)})}));return r})();const rk=L?rankEx(e):null;const reps=L&&L.type==='reps';
   return `<div class="expr" onclick="event.stopPropagation()"><div class="expr-r"><span class="expr-k">Seu máximo</span>
    ${exKind(e)==='bw'?`<input type="number" inputmode="numeric" min="0" step="1" placeholder="reps" value="${pr.r??''}" onchange="A.exPR('${e.id}','r',this.value)"><span class="mut">+</span>
    <input type="number" inputmode="decimal" min="0" step="0.5" placeholder="carga extra" value="${pr.w??''}" onchange="A.exPR('${e.id}','w',this.value)">`:`<input type="number" inputmode="decimal" min="0" step="0.5" placeholder="carga kg" value="${pr.w??''}" onchange="A.exPR('${e.id}','w',this.value)"><span class="mut">×</span>
