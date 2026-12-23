@@ -503,6 +503,10 @@ body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
 @media (min-width:1251px) and (max-width:1399px){.tli{gap:8px}.tli-n{min-width:96px}.tli-b{min-width:0}.exfig{width:84px}.exwrap table.t input{max-width:96px}.week{gap:3px}.wd{padding-left:1px;padding-right:1px;min-width:0}}
 body.light .form{color:black}
 body.light input[type=date],body.light input[type=time],body.light select{color-scheme:light}
+/* Atualizar transformações */
+.txf{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--fc) 45%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 20%,transparent),transparent 80%);margin-bottom:12px}.txf>div{flex:1;min-width:170px}.txf .n{font-family:var(--fh);font-size:20px;font-weight:700;color:var(--silver-hi)}
+.txr{display:grid;grid-template-columns:1fr auto 1fr;gap:3px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.txr small{grid-column:1/-1;color:var(--mut)}.txr b{font-family:var(--fh);font-size:18px;color:var(--silver-hi)}.txr>:last-child{text-align:right;justify-self:end}
+.txl{max-height:32vh;overflow:auto}.txi{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:13px}.txi>span:first-child{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -1417,7 +1421,7 @@ function sessionHTML(){
     return `<div class="tli ${sel?'sel':''} ${pl?'pl':''}" onclick="${sel?'':`A.sessDay('${d.id}')`}"><div class="tli-n">${esc(d.name)}<small>${pl?(isT?'hoje · ':'programado · '):''}${d.items.length} exerc.${dayEstMin(d)?' · ~'+dayEstMin(d)+' min':''}${last?' · última '+fmtD(last.date).slice(0,5):''}</small></div>
       ${wdChips(SP.id,d)}<span class="tli-b">${sel?'<span class="badge red">Selecionado</span>':`<button class="btn sm ${pl?'red':'ghost'}">${isT?'Fazer hoje':'Fazer neste dia'}</button>`}</span></div>`}).join(''):'';
   const tot=D.entries.reduce((a,e)=>a+e.sets.length,0),done=D.entries.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);const G=D.entries.map(e=>ghostOf(e.exId,D.date,D.dayId));
-  return `<h3>Sessão de treino <span class="r">${draftBakList().length?`<button class="btn sm ghost" title="Cópias automáticas do treino em andamento" onclick="A.draftBak()">↺ Restaurar</button> `:''}${done}/${tot} séries</span></h3>
+  return `<h3>Sessão de treino <span class="r">${draftBakList().length?`<button class="btn sm ghost" title="Cópias automáticas do treino em andamento" onclick="A.draftBak()">↺ Restaurar</button> `:''}${done}/${tot} séries</span></h3>${txStrip()}
    <div class="row" style="align-items:flex-end">
      <label class="f">Data<input type="date" value="${D.date}" onchange="A.sessDate(this.value)"></label>
      <label class="f" style="flex:1">Programa<select onchange="UI.sessProg=this.value;render()">${S.programs.map(x=>`<option value="${x.id}" ${x.id===SP.id?'selected':''}>${esc(x.name)}${x===p?' (ativo)':''}</option>`).join('')}</select></label>
@@ -2065,6 +2069,14 @@ function rankTopHTML(R){return `<div class="rk-top" style="--fc:${R.overall>=0?F
    <div class="mut small">Definida pelo seu poder de luta${R.overall>=0&&R.overall<FORMS.length-1?` · ${FORMS[R.overall+1].n} a partir de ${fmtPL(PL_ANCH[R.overall+1])}`:''} · peso corporal ${R.bw?fmtN(R.bw,1)+' kg':'—'}</div></div>
    <div class="rk-pl"><div class="hc-k">Poder de luta</div><b>${fmtPL(R.power)}</b><div class="mut small">${fmtN(R.power)} · média dos seus ${plK(R.count)} melhores exercícios${R.count<PL_TOPK?` (${PL_TOPK-R.count} ainda com pontuação básica)`:` · com ${plK(R.count)+10} exercícios registrados passa a ser a média dos ${plK(R.count)+10} (faltam ${plK(R.count)+10-R.count})`}</div><div class="mut small">nível de poder: ${plEra(R.power)}</div></div></div>`}
 function plEra(v){return v<100?'criança (Dragon Ball clássico)':v<16e3?'Saga Saiyajin':v<150e6?'Saga Freeza (Kaioken)':v<120e9?'Saga Cell':v<1.5e12?'Saga Majin Boo':v<8e12?'Dragon Ball GT':'Dragon Ball Super'}
+/* Atualizar transformações: compara poder e formas antes e depois de mudar o peso */
+function txStrip(){const R=rankAll();return `<div class="txf" style="--fc:${R.overall>=0?FORMS[R.overall].c:'#5c636c'}"><div><div class="hc-k">Transformação</div><div class="n">${R.overall>=0?FORMS[R.overall].n:'Base'}</div><div class="mut small">poder ${fmtPL(R.power)} · peso ${R.bw?fmtN(R.bw,1)+' kg':'não registrado'}</div></div><button class="btn sm red" onclick="A.txOpen()">⚡ Atualizar transformações</button></div>`}
+function txDiff(a,b){const de={};a.rs.forEach(r=>de[r.ex.id]=r.lvl);const m=b.rs.filter(r=>de[r.ex.id]!==undefined&&de[r.ex.id]!==r.lvl).map(r=>({r,de:de[r.ex.id]}));return{up:m.filter(x=>x.r.lvl>x.de),dn:m.filter(x=>x.r.lvl<x.de)}}
+function txShow(a,b){const{up,dn}=txDiff(a,b),kg=v=>v?fmtN(v,1)+' kg':'—';const row=(k,x,y)=>`<div class="txr"><small>${k}</small><b>${x}</b><span class="mut">→</span><b>${y}</b></div>`;
+  const lista=(xs,tt,c)=>xs.length?`<p class="small" style="margin:12px 0 4px"><b style="color:${c}">${tt}</b></p><div class="txl">${xs.map(u=>`<div class="txi"><span>${esc(u.r.ex.name)}</span>${formBadge(u.de)}<span class="mut">→</span>${formBadge(u.r.lvl)}</div>`).join('')}</div>`:'';const n=(k,s,p)=>k+' exercício'+(k>1?'s '+p:' '+s)+' de forma';
+  showModal(`<h3>Transformações atualizadas</h3>${row('Peso',kg(a.bw),kg(b.bw))}${row('Poder de luta',fmtPL(a.power),fmtPL(b.power))}${a.overall!==b.overall?`<div class="txr"><small>Sua forma</small><span>${formBadge(a.overall)}</span><span class="mut">→</span><span>${formBadge(b.overall)}</span></div>`:''}
+   ${lista(up,'▲ '+n(up.length,'subiu','subiram'),'#22a559')}${lista(dn,'▼ '+n(dn.length,'desceu','desceram'),'#e0a020')}${!up.length&&!dn.length?'<p class="mut small" style="margin:12px 0 0">Nenhum exercício mudou de forma.</p>':''}
+   <div class="row" style="margin-top:14px"><span class="sp"></span><button class="btn red" onclick="closeModal()">Ok</button></div>`)}
 function rankHTML(){const R=rankAll();const sorted=R.rs.filter(r=>r.lvl>=0).sort((a,b)=>b.score-a.score);
   let top=sorted.slice(0,5);if(top.length<5)top=top.concat(R.rs.filter(r=>r.lvl<0&&RANK_LIFTS.some(L=>L.name===r.ex.name)).slice(0,5-top.length));
   return rankTopHTML(R)+`<div class="rk-grid six">${top.map(rankCard).join('')}
@@ -3182,8 +3194,8 @@ const A={
   // perfil
   prof(k,v){S.profile[k]=k==='nome'||k==='objetivo'?v:(+v||'');save();render()},
   measAdd(){const t=today();if(S.meas.some(m=>m.date===t))return toast('Já existe uma medição hoje — edite a linha na tabela.');const l=measSorted().pop()||{};S.meas.push({id:uid(),date:t,...Object.fromEntries(MEAS.map(([k])=>[k,l[k]??'']))});save();render();toast('Nova medição criada com os últimos valores. Ajuste o que mudou.')},
-  measEdit(id,k,v){const m=S.meas.find(x=>x.id===id);m[k]=k==='date'?v:num(v);save();render()},
-  measDel(id){if(!confirm('Excluir esta medição?'))return;S.meas=S.meas.filter(m=>m.id!==id);save();render()},
+  measEdit(id,k,v){const a=rankAll(),m=S.meas.find(x=>x.id===id);m[k]=k==='date'?v:num(v);save();render();const b=rankAll();if(a.bw!==b.bw)txShow(a,b)},
+  measDel(id){if(!confirm('Excluir esta medição?'))return;const a=rankAll();S.meas=S.meas.filter(m=>m.id!==id);save();render();const b=rankAll();if(a.bw!==b.bw)txShow(a,b)},
   goalAdd(){S.goals.push({id:uid(),exId:S.exercises[0].id,target:100,base:''});save();render()},
   goalEdit(id,k,v){const g=S.goals.find(x=>x.id===id);g[k]=k==='exId'?v:(+v||0);if(k==='exId')g.base='';save();render()},
   goalDel(id){S.goals=S.goals.filter(g=>g.id!==id);save();render()},
@@ -3191,9 +3203,12 @@ const A={
   goalLEdit(id,k,v){const g=S.goalsLift.find(x=>x.id===id);g[k]=k==='exId'?v:(+v||(k==='reps'?1:0));save();render()},
   goalLDel(id){S.goalsLift=S.goalsLift.filter(g=>g.id!==id);save();render()},
   weighIn(){const w=num($('#pwW').value),d=$('#pwD').value||today();if(!w||w<30||w>300)return toast('Digite um peso válido em kg.');
-    const before=rankAll().rs.map(r=>r.lvl);const m=S.meas.find(x=>x.date===d);
+    A.txPeso(w,d)},
+  txPeso(w,d){const a=rankAll(),m=S.meas.find(x=>x.date===d);
     if(m)m.peso=w;else S.meas.push({id:uid(),date:d,...Object.fromEntries(MEAS.map(([k])=>[k,k==='peso'?w:'']))});
-    save();render();const up=rankAll().rs.filter((r,i)=>r.lvl>before[i]&&r.lvl>0);toast(up.length?`Peso atualizado: ${fmtN(w,1)} kg. ⚡ Transformação! ${up.map(r=>r.L.label+': '+FORMS[r.lvl].n).join(' · ')}`:`Peso atualizado: ${fmtN(w,1)} kg.`,up.length?6000:2200)},
+    save();render();const b=rankAll();if(b.bw!==a.bw)txShow(a,b);else toast(b.bw===w?`Peso registrado: ${fmtN(w,1)} kg. Nada mudou nas transformações.`:`Peso de ${fmtD(d)} registrado. As transformações seguem o mais recente: ${fmtN(b.bw,1)} kg.`,4500)},
+  txOpen(){const w=bodyW();showModal(`<h3>Atualizar transformações</h3><label class="f">Seu peso hoje (kg)<input id="txW" type="number" step="0.1" inputmode="decimal" value="${w||''}" onkeydown="if(event.key==='Enter')A.txGo()"></label><p class="mut small" style="margin:8px 0 12px">Deixe como está para só recalcular. Se mudar, o peso é salvo nas suas medidas com a data de hoje.</p><div class="row"><span class="sp"></span><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn red" onclick="A.txGo()">Atualizar</button></div>`)},
+  txGo(){const w=num($('#txW').value);if(!w||w<30||w>300)return toast('Digite um peso válido em kg.');closeModal();if(w!==bodyW())return A.txPeso(w,today());render();troSched();const R=rankAll();toast(`Transformações conferidas: ${R.overall>=0?FORMS[R.overall].n:'Base'}, poder ${fmtPL(R.power)}.`,3500)},
   exportData(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`shape-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('Backup exportado para a pasta de downloads.')},
   importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.exercises||!d.programs)throw 0;if(!confirm('Substituir todos os dados atuais por este backup?'))return;S=d;normalize();save();render();toast('Backup importado.')}catch(e){toast('Arquivo de backup inválido.')}inp.value=''};r.readAsText(f)},
   resetAll(){if(!confirm('Apagar TODOS os dados e voltar ao plano inicial? Exporte um backup antes.'))return;S=seed();normalize();save();render();toast('Dados reiniciados.')}
