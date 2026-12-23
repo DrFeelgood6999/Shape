@@ -481,6 +481,28 @@ body.light .card{box-shadow:0 1px 3px rgba(0,0,0,.06)}
 @media(max-width:700px){.tli{flex-wrap:wrap;gap:8px}.tli-n{min-width:100%}.tli-b{min-width:0}}
 .nf{font-size:12.5px;margin:6px 0 4px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}
 .nf-k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-right:4px}.nf.ok{border-color:rgba(76,208,122,.5);background:rgba(76,208,122,.08)}
+/* Tablet em pé: duas colunas e tabelas na largura toda */
+.exb{display:contents}
+@media (min-width:640px){table.hist td:last-child{text-align:right;white-space:nowrap}}
+@media (min-width:640px) and (max-width:760px){
+  table.t:not(.ft){display:table}
+  table.meas input[type=number]{width:64px}table.meas input[type=date]{width:124px}table.meas td{padding-left:3px;padding-right:3px}
+  .grid,.grid.g2,.grid.g3{gap:12px}.grid.g2,.grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:dense}
+  .grid>.span2,.grid>.span3{grid-column:1/-1}
+  .herow{flex-direction:row}.herow>:first-child{flex:1 1 auto;min-width:0}.herofig{width:220px;margin:0}
+  .sstrip{flex-direction:row}.sseg{border-bottom:0;border-right:1px solid var(--line)}.sseg:last-child{border-right:0}
+  .card h3{flex-wrap:nowrap}.card h3 .r{width:auto;margin-left:auto}
+  .ws-g{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .tro-hero{grid-template-columns:auto minmax(0,1fr);justify-items:stretch;align-items:center;gap:18px}.tro-hside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}.tro-hside>.hc-k{grid-column:1/-1}
+  .tro-recent,.tro-grid,.excards{grid-template-columns:repeat(2,minmax(0,1fr))}.chal:not(.col){grid-template-columns:repeat(3,minmax(0,1fr))}.pgoal,.goal2{grid-template-columns:repeat(2,minmax(0,1fr))}.heat{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  .grid textarea{min-height:88px}
+  .exfig{width:92px}.exhead{position:relative}.exhead .nm{padding-right:210px;line-height:30px}.exb{display:flex;gap:8px;position:absolute;top:0;right:0}
+}
+@media (min-width:761px) and (max-width:1250px){.grid{grid-auto-flow:dense}.ws-g{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:1251px){table.hist .btn.sm{padding-left:5px;padding-right:5px;font-size:11px}table.hist td{padding-left:2px;padding-right:2px}}
+@media (min-width:1251px) and (max-width:1399px){.tli{gap:8px}.tli-n{min-width:96px}.tli-b{min-width:0}.exfig{width:84px}.exwrap table.t input{max-width:96px}.week{gap:3px}.wd{padding-left:1px;padding-right:1px;min-width:0}}
+body.light .form{color:black}
+body.light input[type=date],body.light input[type=time],body.light select{color-scheme:light}
 </style>
 </head>
 <body>
@@ -1413,7 +1435,7 @@ function sessionHTML(){
    ${D.entries.map((e,ei)=>{const ex=exById(e.exId);const all=e.sets.length&&e.sets.every(s=>s.done);return `<div class="exblock ${all?'complete':''}"><div class="exwrap"><div class="exfig">${ex?figSVG(musclesOf(ex),{fibers:false,views:['front','back']}):''}</div><div style="flex:1;min-width:0">
      <div class="exhead"><span class="nm">${esc(exName(e.exId))}</span>${ex?`<span class="badge">${ex.group}</span>`:''}
        <span class="mut small">${cardioMode(ex)==='time'?(/min|:|h/i.test(e.target||'')?`alvo ${esc(e.target)}`:'tempo e distância'):`alvo ${esc(e.target||'—')}${isTimed(ex)?'':' reps'} · descanso ${fmtSec(e.rest)}`}</span>${e.sug&&e.sug.w!=null?`<span class="badge ${e.sug.up?'red':''}" title="${esc(e.sug.why)}">${e.sug.up?'▲ ':''}sugerido ${fmtN(e.sug.w)} kg</span>`:''}<span class="sp"></span>
-       ${IS_WEB?`<button class="btn sm ghost" onclick="A.tQuick(${e.rest||90})">⏱ ${fmtSec(e.rest||90)}</button>`:''}<button class="btn sm ghost" title="Trocar por um exercício equivalente" onclick="A.subOpen(${ei})">⇄ Trocar</button><button class="btn sm danger icon" title="Remover exercício da sessão" onclick="A.delEntry(${ei})">✕</button></div>
+       <span class="exb">${IS_WEB?`<button class="btn sm ghost" onclick="A.tQuick(${e.rest||90})">⏱ ${fmtSec(e.rest||90)}</button>`:''}<button class="btn sm ghost" title="Trocar por um exercício equivalente" onclick="A.subOpen(${ei})">⇄ Trocar</button><button class="btn sm danger icon" title="Remover exercício da sessão" onclick="A.delEntry(${ei})">✕</button></span></div>
      ${e.subFor&&exById(e.subFor)?`<div class="mut small" style="margin:-2px 0 6px">Substituindo <b style="color:var(--silver)">${esc(exName(e.subFor))}</b></div>`:''}
      ${warmupFor(e,ex,ei)}${ghostLine(G[ei])}${nextFormLine(e,ex)}
      ${cardioMode(ex)==='time'?`<table class="t"><tr><th style="width:60px">Série</th><th>Tempo</th>${exKind(ex)==='ckm'?'<th>Distância (km)</th>':exKind(ex)==='cm'?'<th>Distância (m)</th>':''}<th>Calorias</th><th style="width:60px">Feito</th></tr>
@@ -1451,7 +1473,7 @@ function sessionHTML(){
 }
 function historyHTML(){
   const ls=sortedLogs().reverse().slice(0,15);
-  return `<h3>Histórico</h3>${ls.length?`<table class="t"><tr><th>Data</th><th>Treino</th><th class="num">Volume</th><th></th></tr>
+  return `<h3>Histórico</h3>${ls.length?`<table class="t hist"><tr><th>Data</th><th>Treino</th><th class="num">Volume</th><th></th></tr>
    ${ls.map(l=>{const sets=l.entries.flatMap(e=>e.sets).filter(s=>s.done);const vol=sets.reduce((a,s)=>a+(+s.w||0)*(+s.r||0),0);
     return `<tr><td>${fmtDM(l.date)}</td><td>${esc(String(l.dayName).split('—')[0].trim())}</td><td class="num" style="white-space:nowrap">${fmtN(vol)} kg</td>
      <td style="white-space:nowrap"><button class="btn sm ghost" onclick="A.openLog('${l.id}')">Abrir</button> <button class="btn sm ghost" onclick="A.pdfLog('${l.id}')">PDF</button> <button class="btn sm ghost" title="Compartilhar no GymRats" onclick="A.gymrats('${l.id}')">🐀 GymRats</button> <button class="btn sm danger icon" onclick="A.delLog('${l.id}')">✕</button></td></tr>`}).join('')}</table>`
@@ -2085,7 +2107,13 @@ function lookMap(r,g,b,a){
     if(LK.bgt){if(LK.mode==='light'){if(l>.8){h=LK.bgt[0];s=Math.min(.7,Math.max(.3,LK.bgt[1]));l=Math.min(l,.975)-(1-l)*.15}}else if(l<.32){h=LK.bgt[0];s=Math.min(.55,LK.bgt[1]*(LK.mode==='amoled'?.9:.75))}}
   }else return null;
   const o=hsl2rgb(h,s,l);return a!=null?[...o,a]:o}
-function recolor(t){if(!LK.active||typeof t!=='string'||(t.indexOf('#')<0&&t.indexOf('rgb')<0))return t;
+/* Tema claro: cor viva usada em TEXTO escurece até ter leitura (4,5:1); cinzas e branco não mudam */
+const lumi=c=>{const f=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*f[0]+.7152*f[1]+.0722*f[2]};
+function textMap(r,g,b){if(rgb2hsl(r,g,b)[1]<.24)return null;let c=(lookMap(r,g,b,null)||[r,g,b]).slice(0,3);for(let i=0;i<60&&lumi(c)>.135;i++)c=c.map(v=>Math.round(v*.95));return c}
+const TXT_RE=/(?<![-\w])(color\s*:\s*)(?:#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|var\(--(red2?|fc|tc)\))/g;
+function recolor(t){if(!LK.active||typeof t!=='string')return t;
+  if(LK.mode==='light'&&t.indexOf('color')>=0)t=t.replace(TXT_RE,(m,p,hx,v)=>{if(v)return p+(v[0]==='r'?'var(--txa)':`color-mix(in srgb,var(--${v}) 50%,black)`);const c=textMap(...hex2rgb(hx));return c?p+`rgb(${c[0]} ${c[1]} ${c[2]})`:m});
+  if(t.indexOf('#')<0&&t.indexOf('rgb')<0)return t;
   return t.replace(/(--(?:f?c|sw|tc|tc2)\s*:\s*|value="|data-c=")?(&)?#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([\d.]+)\s*)?\)/g,(m,pre,amp,hx,R,G,B,Al)=>{
     if(pre||amp)return m;const k=m.toLowerCase();if(LK.cache.has(k))return LK.cache.get(k);let out=m;
     if(hx){const c=lookMap(...hex2rgb(hx));if(c)out=toHex(c)}else{const c=lookMap(+R,+G,+B,Al!=null?+Al:null);if(c)out=c.length===4?`rgba(${c[0]},${c[1]},${c[2]},${+c[3].toFixed(3)})`:`rgb(${c[0]},${c[1]},${c[2]})`}
@@ -2097,7 +2125,7 @@ function applyLook(){const L=look();const def=L.acc.toLowerCase()==='#e0182d';co
   LK.bgt=L.bgc?rgb2hsl(...hex2rgb(L.bgc)):null;LK.acc=A;LK.mode=L.mode;LK.metal=L.metal;LK.cache=new Map();LK.active=!!A||!!LK.bgt||L.mode!=='dark'||L.metal!=='silver';
   const sts=[...document.querySelectorAll('style')].filter(x=>x.id!=='lkfix');if(!STYLE0)STYLE0=sts.map(s=>s.textContent);sts.forEach((s,i)=>{if(STYLE0[i]!=null)s.textContent=LK.active?recolor(STYLE0[i]):STYLE0[i]});
   const b=document.body.classList;['bg-flat','bg-lines','dense','nofx','light','amoled'].forEach(c=>b.remove(c));if(L.bg!=='gradient')b.add('bg-'+L.bg);if(L.dense)b.add('dense');if(!L.fx)b.add('nofx');if(L.mode!=='dark')b.add(L.mode);
-  document.documentElement.style.setProperty('--zoom',L.size);document.body.style.zoom='';
+  document.documentElement.style.setProperty('--zoom',L.size);document.documentElement.style.setProperty('--txa',toHex(textMap(224,24,45)));document.body.style.zoom='';
   const tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.content=L.mode==='light'?'#eef0f3':L.mode==='amoled'?'#000000':'#0b0c0e';
   {const ad=document.getElementById('mP');if(ad&&typeof ANAT_DEFS!=='undefined'){const sv=ad.closest('svg'),w=document.createElement('div');const md=LK.mode,mt=LK.metal;LK.mode='dark';LK.metal='silver';LK.cache=new Map();w.innerHTML=ANAT_DEFS;LK.mode=md;LK.metal=mt;LK.cache=new Map();sv.replaceWith(w.firstElementChild)}}
   {let fx=document.getElementById('lkfix');if(!fx){fx=document.createElement('style');fx.id='lkfix';document.head.appendChild(fx)}fx.textContent=L.mode==='light'?'body.light .fig .sil{fill:#aeb4bb;stroke:#7f868f}body.light .fig .head{stroke:#8a9099}body.light .fig .skin{stroke:#8a9099}body.light .fig .ln{stroke:#8a9099}body.light .fig .mu{stroke:#9aa1aa}':''}
@@ -2839,7 +2867,7 @@ function vPerfil(){
      ${lm&&fm&&lm!==fm?`<div class="row" style="margin-top:10px">${MEAS.map(([k,n,u])=>{const d=(+lm[k])-(+fm[k]);return lm[k]!==''&&fm[k]!==''?`<span class="delta ${d<0?'down':d>0?'up':''}">${n} ${d>0?'+':''}${fmtN(d,1)} ${u}</span>`:''}).join('')}<span class="mut small">desde ${fmtD(fm.date)}</span></div>`:''}
    </div>
    <div class="card span3"><h3>Medidas <span class="r"><button class="btn sm red" onclick="A.measAdd()">+ Nova medição</button></span></h3>
-     <table class="t"><tr><th>Data</th>${MEAS.map(([k,n,u])=>`<th>${n} (${u})</th>`).join('')}<th></th></tr>
+     <table class="t meas"><tr><th>Data</th>${MEAS.map(([k,n,u])=>`<th>${n} (${u})</th>`).join('')}<th></th></tr>
      ${ms.slice().reverse().map(m=>`<tr><td><input type="date" value="${m.date}" onchange="A.measEdit('${m.id}','date',this.value)"></td>${MEAS.map(([k])=>`<td><input type="number" step="0.1" value="${m[k]}" onchange="A.measEdit('${m.id}','${k}',this.value)"></td>`).join('')}<td><button class="btn sm danger icon" onclick="A.measDel('${m.id}')">✕</button></td></tr>`).join('')}</table>
      <p class="mut small">Meça sempre relaxado, pela manhã. Cintura na altura do umbigo. Peso: use a média da semana.</p>
    </div>
