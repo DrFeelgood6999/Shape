@@ -2686,6 +2686,13 @@ async function shareCard(o){const W=1080,H=1350,cv=document.createElement('canva
   const url=URL.createObjectURL(blob);showModal(`<h3>Card para compartilhar</h3><img src="${url}" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:14px"><div class="row" style="margin-top:14px"><span class="mut small">Baixe a imagem e mande no WhatsApp ou onde quiser.</span><span class="sp"></span><a class="btn red" style="text-decoration:none" href="${url}" download="${name}">Baixar imagem</a><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`)}
 /* user-action marker for the draft guard */
 setTimeout(()=>{Object.keys(A).forEach(k=>{const f=A[k];if(typeof f==='function')A[k]=function(...a){UI.userAct=Date.now();return f.apply(this,a)}})},0);
+/* ============ Health Connect (app Android) ============ */
+const HC=()=>typeof window.SalaAndroid!=='undefined';
+window.salaHC=r=>{if(r==='ok')toast('Treino enviado ao Health Connect: o GymRats já pode puxar a duração.',4500);else if(r==='negado')toast('Sem permissão do Health Connect. Ative em Configurações → Health Connect → Sala do Tempo.',5000);else if(String(r).startsWith('erro'))toast('Health Connect: '+String(r).slice(5),5000)};
+function hcSend(l,start){if(!HC())return;try{const now=Date.now();let ini,fim;
+  if(start&&l.date===today()){ini=start;fim=now}else{const m=+l.dur>0?+l.dur:estDur(l);const h=l.t0!=null?+l.t0:16;const d=parseD(l.date);d.setHours(h,0,0,0);ini=d.getTime();fim=ini+m*60000}
+  if(fim-ini<5*60000)fim=ini+5*60000;const g=grData(l,Math.round((fim-ini)/60000));
+  window.SalaAndroid.registrarTreino(JSON.stringify({id:'sdt-'+(l.id||l.date),inicio:ini,fim,titulo:'Musculação — '+String(l.dayName||'Treino').split('—')[0].trim(),notas:g.desc.slice(0,900)}))}catch(e){}}
 /* ============ GymRats ============ */
 const fmtDurH=m=>{m=Math.round(+m||0);const h=Math.floor(m/60),r=m%60;return h?`${h}h${r?' '+String(r).padStart(2,'0')+'min':''}`:`${r} min`};
 function grLog(id){return id?S.logs.find(l=>l.id===id):S.draft}
@@ -2714,7 +2721,7 @@ async function grRender(){const l=grLog(GR.id);const g=grData(l,GR.m);const c=aw
     <div class="gr-k">Duração no GymRats</div><div class="gr-v gr-big">${fmtDurH(GR.m)}</div>
    </div></div>
    <ol class="small gr-steps"><li>Toque em <b>${canFile?'Enviar para o GymRats':'Baixar imagem'}</b>: o título e a descrição são copiados juntos.</li><li>No GymRats, toque no <b>+</b> do grupo e escolha a imagem${canFile?' (ou escolha o GymRats na lista de compartilhamento, se ele aparecer)':''}.</li><li>Cole o título e a descrição e coloque <b>${GR.m} min</b> em Duração.</li></ol>
-   <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn ghost" onclick="A.grCopy()">Copiar texto</button><span class="sp"></span><button class="btn ghost" onclick="closeModal()">Fechar</button>
+   <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn ghost" onclick="A.grCopy()">Copiar texto</button>${HC()?`<button class="btn ghost" onclick="A.grHC()">Enviar ao Health Connect</button>`:''}<span class="sp"></span><button class="btn ghost" onclick="closeModal()">Fechar</button>
     ${canFile?`<button class="btn red" onclick="A.grSend()">Enviar para o GymRats</button>`:`<a class="btn red" style="text-decoration:none" href="${GR.url}" download="${GR.c.name}" onclick="A.grCopy(1)">Baixar imagem</a>`}</div>`)}
 async function grClip(){const t=GR.g.title+'\n\n'+GR.g.desc;try{await navigator.clipboard.writeText(t);return true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(_){return false}}}
 /* ============ Lembretes (calendário) ============ */
@@ -2936,9 +2943,9 @@ const A={
   sessAddEx(){const id=$('#addExSel').value;if(!id)return;const ex=exById(id),cm=cardioMode(ex),tm=isTimed(ex);S.draft.entries.push({exId:id,rest:cm==='time'?0:tm?45:90,target:cm==='time'?'20 min':tm?(exKind(ex)==='carry'?'40 s':'45 s'):'8-12',sets:(cm==='time'?[0]:[0,1,2]).map(()=>({w:cm||tm?'':lastWeight(id)??'',r:'',done:false}))});save();render()},
   sessNotes(v){S.draft.notes=v;save()},
   sessReset(){if(!confirm('Recarregar os exercícios do programa? Os dados não salvos desta sessão serão perdidos.'))return;S.draft=buildDraft(S.draft.date,S.draft.dayId);save();render()},
-  sessSave(){const before=rankAll().rs.map(r=>r.lvl);if(S.draft.start&&!S.draft.durSet){const m=Math.round((Date.now()-S.draft.start)/60000);if(m>=5)S.draft.dur=Math.min(240,m);S.draft.t0=new Date(S.draft.start).getHours()}const D=clone(S.draft);delete D.fromLog;delete D.start;const ex=S.logs.find(l=>l.date===D.date);D.id=ex?ex.id:uid();
+  sessSave(){const before=rankAll().rs.map(r=>r.lvl),hcStart=S.draft.start||null;if(S.draft.start&&!S.draft.durSet){const m=Math.round((Date.now()-S.draft.start)/60000);if(m>=5)S.draft.dur=Math.min(240,m);S.draft.t0=new Date(S.draft.start).getHours()}const D=clone(S.draft);delete D.fromLog;delete D.start;const ex=S.logs.find(l=>l.date===D.date);D.id=ex?ex.id:uid();
     const day=findDay(D.dayId);D.dayName=day?day.name:'Treino livre';
-    S.logs=S.logs.filter(l=>l.date!==D.date);S.logs.push(D);S.attendance[D.date]='fui';S.draft.fromLog=true;S.draft.id=D.id;S.draft.dayName=D.dayName;save();render();const up=rankAll().rs.filter((r,i)=>r.lvl>before[i]&&r.lvl>0);if(up.length)return toast(`⚡ Transformação! ${up.map(r=>r.L.label+': '+FORMS[r.lvl].n).join(' · ')}`,6000);const prs=prEvents().filter(e=>e.date===D.date);toast(prs.length?`Treino salvo. ${prs.length>1?prs.length+' novos recordes':'Novo recorde'}: ${exName(prs[0].exId)} ${fmtN(prs[0].w)} kg!`:'Treino salvo e dia marcado como “fui”.',prs.length?4500:2200)},
+    S.logs=S.logs.filter(l=>l.date!==D.date);S.logs.push(D);S.attendance[D.date]='fui';S.draft.fromLog=true;S.draft.id=D.id;S.draft.dayName=D.dayName;save();render();hcSend(D,hcStart);const up=rankAll().rs.filter((r,i)=>r.lvl>before[i]&&r.lvl>0);if(up.length)return toast(`⚡ Transformação! ${up.map(r=>r.L.label+': '+FORMS[r.lvl].n).join(' · ')}`,6000);const prs=prEvents().filter(e=>e.date===D.date);toast(prs.length?`Treino salvo. ${prs.length>1?prs.length+' novos recordes':'Novo recorde'}: ${exName(prs[0].exId)} ${fmtN(prs[0].w)} kg!`:'Treino salvo e dia marcado como “fui”.',prs.length?4500:2200)},
   openLog(id){const l=S.logs.find(x=>x.id===id);if(!l)return;S.draft=clone(l);S.draft.fromLog=true;save();render()},
   delLog(id){if(!confirm('Excluir este treino do histórico?'))return;const l=S.logs.find(x=>x.id===id);S.logs=S.logs.filter(x=>x.id!==id);if(S.draft&&l&&S.draft.date===l.date)S.draft.fromLog=false;save();render()},
   // dieta
@@ -3078,6 +3085,7 @@ const A={
     S.pauses=S.pauses||[];S.pauses.push({id:uid(),start:st,end:en,reason:r||'Pausa'});TRO=null;save();showModal(pausesHTML());render();toast('Pausa marcada: '+fmtD(st)+' a '+fmtD(en)+'.',3000)},
   pauseDel(id){S.pauses=(S.pauses||[]).filter(x=>x.id!==id);TRO=null;save();showModal(pausesHTML());render()},
   gymrats(id){grOpen(id||null)},
+  grHC(){const l=grLog(GR.id);if(l&&!l.dur)l.dur=GR.m;hcSend(Object.assign({},l,{dur:GR.m}),null)},
   grDur(v){const m=Math.max(1,Math.min(600,Math.round(+v||0)));if(!m)return;GR.m=m;GR.est=false;const l=grLog(GR.id);l.dur=m;if(l===S.draft)S.draft.durSet=true;save();grRender()},
   async grCopy(silent){const ok=await grClip();if(!silent||!ok)toast(ok?'Título e descrição copiados: é só colar no GymRats.':'Não deu para copiar: segure o texto para copiar.',3500)},
   async grSend(){await grClip();try{await navigator.share({files:[GR.c.file],title:GR.g.title});toast('Texto copiado: cole no GymRats e coloque '+GR.m+' min em Duração.',4500)}catch(e){if(!(e&&e.name==='AbortError'))toast('Não deu para compartilhar daqui. Use Baixar imagem.',3500)}},
