@@ -525,6 +525,25 @@ const fmtDM=s=>{const [y,m,d]=s.split('-');return `${d}/${m}`};
 const fmtN=(v,dec)=>{if(v===''||v==null||isNaN(v))return '—';const d=dec??(Math.abs(v%1)>1e-9?1:0);return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})};
 const num=v=>v===''||v==null?'':Number(String(v).replace(',','.'));
 const clone=o=>JSON.parse(JSON.stringify(o));
+/* ---- proteção da sessão em andamento ---- */
+const DBK='sdt.draftBak';let LAST_GOOD=null,GUARD_INIT=false;
+function dProg(d){return !!(d&&d.entries&&d.entries.some(e=>e.sets.some(x=>x.done||(x.r!==''&&x.r!=null)||+x.t)))}
+function dDone(d){return d&&d.entries?d.entries.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0):0}
+function dLogged(d){return !!d&&(!!d.fromLog||S.logs.some(l=>l.date===d.date&&l.dayId===d.dayId))}
+function draftBakList(){try{return JSON.parse(localStorage.getItem(DBK)||'[]')}catch(e){return[]}}
+function draftBakPush(d){try{const L=draftBakList(),j=JSON.stringify(d);if(L[0]&&L[0].j===j)return;L.unshift({t:Date.now(),j});localStorage.setItem(DBK,JSON.stringify(L.slice(0,12)))}catch(e){}}
+function draftGuard(){if(!S)return;const d=S.draft,user=Date.now()-(UI.userAct||0)<3000;
+  if(!GUARD_INIT){GUARD_INIT=true;const c=[];const L=draftBakList();if(L[0])try{c.push(JSON.parse(L[0].j))}catch(e){}if(S.draftBak&&S.draftBak.d)c.push(S.draftBak.d);
+    LAST_GOOD=c.filter(x=>dProg(x)&&!dLogged(x)&&x.date>=addDays(today(),-1)).sort((a,b)=>dDone(b)-dDone(a))[0]||null}
+  if(LAST_GOOD&&(dLogged(LAST_GOOD)||!dProg(LAST_GOOD)))LAST_GOOD=null;
+  if(LAST_GOOD&&(!d||(!dProg(d)&&!d.fromLog&&d.date===LAST_GOOD.date))){
+    if(user){LAST_GOOD=null}else{S.draft=clone(LAST_GOOD);setTimeout(()=>toast('Sessão em andamento preservada: suas séries de hoje continuam aí.',4500),300)}}
+  const n=S.draft;if(n&&dProg(n)&&!n.fromLog){LAST_GOOD=clone(n);draftBakPush(n);S.draftBak={t:Date.now(),d:n}}
+  swHold()}
+function swHold(){try{const h=!!(S.draft&&dProg(S.draft)&&!dLogged(S.draft));if(swHold.last===h)return;swHold.last=h;navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({hold:h})}catch(e){}}
+function draftBakHTML(){const L=draftBakList();return `<h3>Restaurar sessão</h3><p class="mut small" style="margin-top:-4px">Cópias automáticas do treino em andamento, da mais nova para a mais antiga. Restaurar troca a sessão aberta pela cópia escolhida.</p>
+  ${L.length?`<div class="pz-l">${L.map((x,i)=>{let d;try{d=JSON.parse(x.j)}catch(e){return ''}return `<div class="pz-i"><div style="flex:1"><b>${esc(d.dayName||'Treino')}</b><div class="mut small">${fmtD(d.date)} · ${dDone(d)} séries feitas · cópia das ${new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div></div><button class="btn sm red" onclick="A.draftRestore(${i})">Restaurar</button></div>`}).join('')}</div>`:'<p class="mut small">Nenhuma cópia ainda.</p>'}
+  <div class="row" style="margin-top:12px"><span class="sp"></span><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`}
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const WD_LONG=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -672,7 +691,7 @@ async function cloudSync(){
       }else if(dirty){next=merge3(base,S,remote);next.savedAt=Date.now()}
       else next=remote;
     }
-    if(next){S=next;normalize();if(IS_PC)await push();else cacheLocal(false);softRender()}
+    if(next){S=next;normalize();draftGuard();if(IS_PC)await push();else cacheLocal(false);softRender()}
     const needPush=!remote||force||(next!==remote&&(dirty||next));
     if(needPush){if(!S.savedAt)S.savedAt=Date.now();const snap=JSON.stringify(S);if(remote)await clReq('PATCH',`?user_id=eq.${CLOUD.cfg.uid}&saved_at=eq.${ver}`,`{"saved_at":${S.savedAt},"data":${snap}}`);
       else await clReq('POST','',`[{"user_id":"${CLOUD.cfg.uid}","saved_at":${S.savedAt},"data":${snap}}]`);
@@ -700,7 +719,7 @@ function setStatus(){const el=$('#saved');if(!el)return;const cs=CLOUD.state;
   el.classList.toggle('warn',warn);el.textContent=t;el.title=CLOUD.err||'';
   const f=$('#sideFoot');if(f)f.innerHTML=IS_PC?`Dados salvos no PC (AppData › Roaming › Meus Programas)${clReady()?' e na nuvem':''}.<br>Backup automático todo dia.`:`Dados salvos neste aparelho e na nuvem.`}
 function cacheLocal(dirty){try{localStorage.setItem(LS,JSON.stringify(S));if(dirty)localStorage.setItem(LS+'.dirty','1');else localStorage.removeItem(LS+'.dirty')}catch(e){}}
-function save(){EXC_C=null;if(typeof troSched==='function'&&!troBusy)troSched();S.savedAt=Date.now();delete S._seedOnly;cacheLocal(true);if(IS_PC){NET.pending=true;clearTimeout(NET.timer);NET.timer=setTimeout(push,350)}cloudMark();setStatus()}
+function save(){EXC_C=null;draftGuard();if(typeof troSched==='function'&&!troBusy)troSched();S.savedAt=Date.now();delete S._seedOnly;cacheLocal(true);if(IS_PC){NET.pending=true;clearTimeout(NET.timer);NET.timer=setTimeout(push,350)}cloudMark();setStatus()}
 async function push(){try{const r=await fetch('/api/data',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(S)});if(!r.ok)throw 0;NET.ok=true;NET.pending=false;cacheLocal(false)}catch(e){NET.ok=false}setStatus()}
 async function pull(){const r=await fetch('/api/data',{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw new Error('http '+r.status);return r.json()}
 const EXTRA_PROGRAMS=[
@@ -837,7 +856,7 @@ function normalize(){const d=seed();let mig=false;for(const k of Object.keys(d))
   if(!S.settings.measEvery){S.settings.measEvery=7;mig=true}
   if(!Array.isArray(S.presets)){S.presets=DEFAULT_PRESETS();mig=true}
   return mig}
-async function refreshFromServer(){if(!HTTP||NET.pending||$('#ov').classList.contains('show'))return;try{const r=await pull();NET.ok=true;if(r&&(r.savedAt||0)>(S.savedAt||0)){S=r;normalize();cacheLocal(false);render()}}catch(e){NET.ok=false}setStatus()}
+async function refreshFromServer(){if(!HTTP||NET.pending||$('#ov').classList.contains('show'))return;try{const r=await pull();NET.ok=true;if(r&&(r.savedAt||0)>(S.savedAt||0)){S=r;normalize();draftGuard();cacheLocal(false);render()}}catch(e){NET.ok=false}setStatus()}
 async function boot(){
   document.body.insertAdjacentHTML('afterbegin',ANAT_DEFS);
   if(!HTTP)return fileBoot();
@@ -1211,7 +1230,7 @@ TABS.unshift(['inicio','Início','Sala do Tempo']);
 if(IS_WEB)TABS.splice(4,0,['timer','Timer','Cronômetro de descanso e intervalos']);
 const UI={troCat:'',troShow:'all',exMode:'meu',libLimit:36,libEq:'',libOpen:null,offSel:null,presetEdit:null,pendingRender:false,foodCat:'',foodQ:'',mb:null,dietMonth:today().slice(0,7),planEdit:null,progTable:null,exMuscle:'',exSel:null,mm:{p:[],s:[]},tab:'inicio',calMonth:today().slice(0,7),dietDate:today(),measField:'peso',exGroup:'',exSearch:'',chartEx:null,progId:null};
 function go(t){UI.tab=t;render();$('#view').scrollTop=0;window.scrollTo(0,0)}
-function render(){EXC_C=null;if(typeof S!=='undefined'&&S&&retornoTick())save();
+function render(){EXC_C=null;if(!GUARD_INIT&&typeof S!=='undefined'&&S)draftGuard();if(typeof S!=='undefined'&&S&&retornoTick())save();
   {const k=JSON.stringify(look());if(k!==render._lk){render._lk=k;applyLook()}}
   $('#nav').innerHTML=TABS.map(([k,n])=>`<button class="nav ${UI.tab===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${n}</button>`).join('');
   const t=TABS.find(x=>x[0]===UI.tab);$('#ttl').textContent=t[1];$('#sub').textContent=t[2];
@@ -1376,7 +1395,7 @@ function sessionHTML(){
     return `<div class="tli ${sel?'sel':''} ${pl?'pl':''}" onclick="${sel?'':`A.sessDay('${d.id}')`}"><div class="tli-n">${esc(d.name)}<small>${pl?(isT?'hoje · ':'programado · '):''}${d.items.length} exerc.${dayEstMin(d)?' · ~'+dayEstMin(d)+' min':''}${last?' · última '+fmtD(last.date).slice(0,5):''}</small></div>
       ${wdChips(SP.id,d)}<span class="tli-b">${sel?'<span class="badge red">Selecionado</span>':`<button class="btn sm ${pl?'red':'ghost'}">${isT?'Fazer hoje':'Fazer neste dia'}</button>`}</span></div>`}).join(''):'';
   const tot=D.entries.reduce((a,e)=>a+e.sets.length,0),done=D.entries.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);const G=D.entries.map(e=>ghostOf(e.exId,D.date,D.dayId));
-  return `<h3>Sessão de treino <span class="r">${done}/${tot} séries</span></h3>
+  return `<h3>Sessão de treino <span class="r">${draftBakList().length?`<button class="btn sm ghost" title="Cópias automáticas do treino em andamento" onclick="A.draftBak()">↺ Restaurar</button> `:''}${done}/${tot} séries</span></h3>
    <div class="row" style="align-items:flex-end">
      <label class="f">Data<input type="date" value="${D.date}" onchange="A.sessDate(this.value)"></label>
      <label class="f" style="flex:1">Programa<select onchange="UI.sessProg=this.value;render()">${S.programs.map(x=>`<option value="${x.id}" ${x.id===SP.id?'selected':''}>${esc(x.name)}${x===p?' (ativo)':''}</option>`).join('')}</select></label>
@@ -2665,6 +2684,8 @@ async function shareCard(o){const W=1080,H=1350,cv=document.createElement('canva
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const name=(o.file||'shape')+'.png';const file=new File([blob],name,{type:'image/png'});if(o.ret)return{blob,file,name};
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:o.title||'Sala do Tempo'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const url=URL.createObjectURL(blob);showModal(`<h3>Card para compartilhar</h3><img src="${url}" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:14px"><div class="row" style="margin-top:14px"><span class="mut small">Baixe a imagem e mande no WhatsApp ou onde quiser.</span><span class="sp"></span><a class="btn red" style="text-decoration:none" href="${url}" download="${name}">Baixar imagem</a><button class="btn ghost" onclick="closeModal()">Fechar</button></div>`)}
+/* user-action marker for the draft guard */
+setTimeout(()=>{Object.keys(A).forEach(k=>{const f=A[k];if(typeof f==='function')A[k]=function(...a){UI.userAct=Date.now();return f.apply(this,a)}})},0);
 /* ============ GymRats ============ */
 const fmtDurH=m=>{m=Math.round(+m||0);const h=Math.floor(m/60),r=m%60;return h?`${h}h${r?' '+String(r).padStart(2,'0')+'min':''}`:`${r} min`};
 function grLog(id){return id?S.logs.find(l=>l.id===id):S.draft}
@@ -2877,6 +2898,8 @@ let toastT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.
 /* ============ Ações ============ */
 const findDay=id=>{for(const p of S.programs){const d=p.days.find(d=>d.id===id);if(d)return d}return null};
 const A={
+  draftBak(){showModal(draftBakHTML())},
+  draftRestore(i){const x=draftBakList()[i];if(!x)return;try{S.draft=JSON.parse(x.j)}catch(e){return}closeModal();save();render();toast('Sessão restaurada.',3000)},
   // presença
   cycleDay(d){const c=S.attendance[d];if(!c)S.attendance[d]='fui';else if(c==='fui')S.attendance[d]='meio';else if(c==='meio')S.attendance[d]='faltei';else delete S.attendance[d];save();render()},
   calNav(n){const [y,m]=UI.calMonth.split('-').map(Number);const d=new Date(y,m-1+n,1);UI.calMonth=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()},
