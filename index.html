@@ -810,6 +810,10 @@ function addRetorno(){if(S.retorno)return;const exId=n=>{const e=S.exercises.fin
   let p=S.programs.find(x=>x.name===RETORNO.name);
   if(!p){p={id:uid(),name:RETORNO.name,loadPct:RETORNO.pct,days:RETORNO.days.map(([dn,wd,items])=>({id:uid(),name:dn,weekday:wd,items:items.map(([n,sets,reps,rest])=>({id:uid(),exId:exId(n),sets,reps,rest,load:''})).filter(i=>i.exId)}))};S.programs.push(p)}
   S.retorno={id:p.id,start:RETORNO.start,end:RETORNO.end,back:S.activeProgramId||null,on:false,off:false};}
+/* Fase com menos treinos (ex.: reta final do TRT4): só os dias listados contam como programados, e o bloco espera */
+function addFaseTrt(){if(S.fase)return;const p=S.programs.find(x=>x.name==='Bloco 1 — Superior/Inferior');if(!p)return;const days=p.days.filter(d=>/^(Superior|Inferior) A\b/.test(d.name)).map(d=>d.id);if(days.length===2)S.fase={prog:p.id,days,start:'2026-12-28',end:'2027-01-31',name:'reta final do TRT4'}}
+function faseAt(d){const F=S.fase;return F&&d&&d>=F.start&&d<=F.end?F:null}
+function faseDias(ini,d){const F=S.fase;if(!F||F.start<ini||d<F.start)return 0;const u=d<F.end?d:F.end;return Math.round((parseD(u)-parseD(F.start))/864e5)+1}
 function retornoActive(d){const R=S.retorno;d=d||today();return !!(R&&d>=R.start&&d<=R.end&&S.programs.some(p=>p.id===R.id))}
 function retornoTick(){const R=S.retorno;if(!R)return false;const t=today();let ch=false;
   if(!R.on&&t>=R.start&&t<=R.end&&S.programs.some(p=>p.id===R.id)){R.back=S.activeProgramId!==R.id?S.activeProgramId:R.back;S.activeProgramId=R.id;R.on=true;ch=true;
@@ -879,6 +883,7 @@ function normalize(){const d=seed();let mig=false;for(const k of Object.keys(d))
   if(!S.block){S.block={start:today(),weeks:8,n:1};mig=true}
   if(!S.blockFix1){S.block.start='2026-11-16';S.blockFix1=true;mig=true}
   if(!S.blockShiftSiso){if(S.block&&S.block.start&&S.block.start<='2026-12-14')S.block.start=addDays(S.block.start,14);S.blockShiftSiso=true;mig=true}
+  if(!S.faseTrt){addFaseTrt();S.faseTrt=true;mig=true}
   if(!S.settings.measEvery){S.settings.measEvery=7;mig=true}
   if(!Array.isArray(S.presets)){S.presets=DEFAULT_PRESETS();mig=true}
   return mig}
@@ -964,7 +969,7 @@ function dayWds(d){const w=d&&d.weekday;if(Array.isArray(w))return w.map(Number)
 const WD_ORDER=[1,2,3,4,5,6,0],WD_LETTER=['D','S','T','Q','Q','S','S'];
 function dayEstMin(d){const m=d.items.reduce((a,i)=>a+(+i.sets||0)*((+i.rest||60)+45),0)/60;return m?Math.max(10,Math.round(m/5)*5):0}
 function wdChips(pid,d,sm){const on=dayWds(d);return `<div class="wds ${sm?'sm':''}">${WD_ORDER.map(i=>`<button class="${on.includes(i)?'on':''}" title="${WD_LONG[i]}" onclick="event.stopPropagation();A.dayWd('${pid}','${d.id}',${i})">${WD_LETTER[i]}</button>`).join('')}</div>`}
-function plannedDayId(date){if(pauseAt(date))return null;const p=(isExcDate(date)&&S.programs.find(x=>x.id===S.retorno.id))||activeProgram();if(!p)return null;const wd=parseD(date).getDay();const d=p.days.find(d=>dayWds(d).includes(wd));return d?d.id:null}
+function plannedDayId(date){if(pauseAt(date))return null;const p=(isExcDate(date)&&S.programs.find(x=>x.id===S.retorno.id))||(S.retorno&&S.activeProgramId===S.retorno.id&&date>S.retorno.end&&S.programs.find(x=>x.id===S.retorno.back))||activeProgram();if(!p)return null;const wd=parseD(date).getDay();const F=faseAt(date);const d=p.days.find(d=>dayWds(d).includes(wd)&&!(F&&p.id===F.prog&&!F.days.includes(d.id)));return d?d.id:null}
 function defaultDayId(date){const p=activeProgram();return plannedDayId(date)||(p&&p.days[0]?p.days[0].id:'livre')}
 const e1rm=(w,r)=>{w=Number(w);r=Number(r);if(!w||!r)return 0;return r===1?w:w*(1+r/30)};
 const sortedLogs=()=>S.logs.slice().sort((a,b)=>a.date<b.date?-1:1);
@@ -1345,7 +1350,7 @@ const qtyTxt=(f,q)=>{if(f.unit!=='un')return `${fmtN(+q)} ${f.unit}`;const w=(f.
 const foodOptions=()=>`<datalist id="foodList">${S.foods.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(f=>`<option value="${esc(f.name)}">${esc((f.cat||"Outros")+" · "+portion(f))}</option>`).join('')}</datalist>`;
 const foodsOfCat=cat=>S.foods.filter(x=>(x.cat||'Outros')===cat).sort((a,b)=>a.name.localeCompare(b.name));
 /* ---- bloco, lembretes, recuperação, recordes ---- */
-function blockWeek(date){const b=S.block;if(!b||!b.start)return null;const days=Math.floor((parseD(date)-parseD(b.start))/864e5);if(days<0)return null;const wk=Math.floor(days/7)+1,weeks=+b.weeks||8;return{wk,weeks,n:b.n||1,deload:wk===weeks,over:wk>weeks}}
+function blockWeek(date){const b=S.block;if(!b||!b.start)return null;const raw=Math.floor((parseD(date)-parseD(b.start))/864e5);if(raw<0)return null;const days=Math.max(0,raw-faseDias(b.start,date));const wk=Math.floor(days/7)+1,weeks=+b.weeks||8;return{wk,weeks,n:b.n||1,deload:wk===weeks,over:wk>weeks}}
 const round25=w=>Math.round(w/2.5)*2.5;
 function recoveryConflict(date,ids){const y=addDays(date,-1);const log=S.logs.find(l=>l.date===y);if(!log||!ids.length)return null;const ym=new Set(unionMuscles(log.entries.map(e=>e.exId)).p);const both=unionMuscles(ids).p.filter(m=>ym.has(m));return both.length?{muscles:both,log}:null}
 function prEvents(){const best={},ev=[];loadLogs().forEach(l=>{l.entries.forEach(e=>{let sets=e.sets.filter(x=>x.done&&x.w!==''&&x.r!=='');if(!sets.length)sets=e.sets.filter(x=>x.w!==''&&x.r!=='');if(!sets.length)return;
@@ -1417,7 +1422,7 @@ function sessionHTML(){
   const excP=isExcDate(D.date)&&S.programs.find(x=>x.id===S.retorno.id);if(UI.sessProgDate!==D.date){UI.sessProg=null;UI.sessProgDate=D.date}
   if(!UI.sessProg||!S.programs.some(x=>x.id===UI.sessProg))UI.sessProg=(curP||excP||p||{}).id;
   const SP=S.programs.find(x=>x.id===UI.sessProg)||p;const dwd=parseD(D.date).getDay(),isT=D.date===today();
-  const rows=SP?SP.days.map(d=>{const sel=d.id===D.dayId,pl=dayWds(d).includes(dwd)&&SP===(excP||p),last=S.logs.filter(l=>l.dayId===d.id).sort((a,b)=>a.date<b.date?1:-1)[0];
+  const rows=SP?SP.days.map(d=>{const sel=d.id===D.dayId,pl=dayWds(d).includes(dwd)&&SP===(excP||p)&&!(faseAt(D.date)&&SP.id===S.fase.prog&&!S.fase.days.includes(d.id)),last=S.logs.filter(l=>l.dayId===d.id).sort((a,b)=>a.date<b.date?1:-1)[0];
     return `<div class="tli ${sel?'sel':''} ${pl?'pl':''}" onclick="${sel?'':`A.sessDay('${d.id}')`}"><div class="tli-n">${esc(d.name)}<small>${pl?(isT?'hoje · ':'programado · '):''}${d.items.length} exerc.${dayEstMin(d)?' · ~'+dayEstMin(d)+' min':''}${last?' · última '+fmtD(last.date).slice(0,5):''}</small></div>
       ${wdChips(SP.id,d)}<span class="tli-b">${sel?'<span class="badge red">Selecionado</span>':`<button class="btn sm ${pl?'red':'ghost'}">${isT?'Fazer hoje':'Fazer neste dia'}</button>`}</span></div>`}).join(''):'';
   const tot=D.entries.reduce((a,e)=>a+e.sets.length,0),done=D.entries.reduce((a,e)=>a+e.sets.filter(s=>s.done).length,0);const G=D.entries.map(e=>ghostOf(e.exId,D.date,D.dayId));
@@ -1598,7 +1603,7 @@ function vGraficos(){
   // frequência
   const ws0=weekStart(today());const wks=[...Array(12)].map((_,i)=>addDays(ws0,-7*(11-i)));
   const freq=wks.map(w=>[...Array(7)].reduce((a,_,i)=>a+attScore(addDays(w,i)),0));
-  const target=(activeProgram()?.days||[]).filter(d=>d.weekday!==''&&d.weekday!=null).length||4;
+  const target=faseAt(today())?S.fase.days.length:(activeProgram()?.days||[]).filter(d=>d.weekday!==''&&d.weekday!=null).length||4;
   // corpo
   const f=MEAS.find(x=>x[0]===UI.measField);const ms=measSorted().filter(m=>m[f[0]]!==''&&m[f[0]]!=null);
   // dieta
@@ -1854,7 +1859,7 @@ function homeC(){const H=homeData(),T=trainTxt(H),kd=kgDelta(H);const best=H.goa
      <div class="hC-title metal">SALA</div><div class="hC-sub">DO TEMPO</div>
      <div class="hC-hello">${H.greet}, ${esc(H.name)} · ${H.dateTxt}</div>
      ${pauseAt(H.t)?pauseCard('home'):''}
-     <div class="hC-today"><span class="hC-tag">${H.day?'HOJE':'PRÓXIMO'}</span>${esc(T.n)}${retornoActive(H.t)?` <span class="mut">· semana de retorno</span>`:H.b?` <span class="mut">· Bloco ${H.b.n}, semana ${Math.min(H.b.wk,H.b.weeks)}/${H.b.weeks}</span>`:''}</div>
+     <div class="hC-today"><span class="hC-tag">${H.day?'HOJE':'PRÓXIMO'}</span>${esc(T.n)}${retornoActive(H.t)?` <span class="mut">· semana de retorno</span>`:faseAt(H.t)?` <span class="mut">· ${esc(S.fase.name)}</span>`:H.b?` <span class="mut">· Bloco ${H.b.n}, semana ${Math.min(H.b.wk,H.b.weeks)}/${H.b.weeks}</span>`:''}</div>
      <div class="row" style="justify-content:center;gap:12px;margin-top:22px"><button class="btn red hC-cta" onclick="${H.day?'A.startToday()':`go('treinos')`}">${H.day?'Começar treino':'Ver treinos'}</button><button class="btn ghost hC-cta" onclick="UI.dietDate=today();go('dieta')">Dieta de hoje</button></div>
    </div>
    <div class="hC-tiles">${tiles.map(([k,n,s])=>`<button class="hC-tile" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[k]}</svg><b>${n}</b><span>${s}</span></button>`).join('')}</div>
@@ -2460,7 +2465,7 @@ const CHALS=[
  ['s70','Completar 70 séries','séries',70,'sets'],['v12','Levantar 12 toneladas','t',12,'volume'],['v20','Levantar 20 toneladas','t',20,'volume'],['m1','Registrar o peso','pesagem',1,'meas'],
  ['p4','Bater a proteína em 4 dias','dias',4,'protein'],['b2','Treinar 2 dias seguidos','vez',1,'back2back'],['h1','Um treino de 60 min ou mais','treino',1,'long60']];
 function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
-function weekChals(wk){const pool=CHALS.slice(),out=[];let h=hashStr('shape'+wk);const used=new Set();while(out.length<3&&pool.length){const i=h%pool.length;h=Math.imul(h^(h>>>13),2654435761)>>>0;const c=pool.splice(i,1)[0];if(used.has(c[4]))continue;used.add(c[4]);out.push(c)}return out}
+function weekChals(wk){const pool=CHALS.slice(),out=[];let h=hashStr('shape'+wk);const used=new Set();while(out.length<3&&pool.length){const i=h%pool.length;h=Math.imul(h^(h>>>13),2654435761)>>>0;const c=pool.splice(i,1)[0];if(used.has(c[4]))continue;used.add(c[4]);out.push(c[4]==='workouts'&&faseAt(wk)?['w2','Treinar 2 vezes','treinos',2,'workouts']:c)}return out}
 function estDur(l){if(+l.dur>0)return +l.dur;let s=0;l.entries.forEach(e=>{const n=e.sets.filter(x=>x.done).length||e.sets.length;s+=n*((+e.rest||90)+40)});return Math.round(s/60)}
 function dayFacts(){ // estatísticas por dia (para desafios)
   const F={};const f=d=>F[d]||(F[d]={workouts:0,sets:0,volume:0,prs:0,dietOk:0,dietNotBad:0,dietAny:0,protein:0,meas:0,long60:0});
@@ -2506,9 +2511,9 @@ function troCompute(){
     const wkk=weekStart(d);(wkEx[wkk]=wkEx[wkk]||new Set());l.entries.forEach(e=>{if(e.sets.some(x=>x.done))wkEx[wkk].add(e.exId)});up('weekVar',d,wkEx[wkk].size);prev=d;
     const wk=weekStart(d);weeks[wk]=(weeks[wk]||0)+1;up('bestWeek',d,weeks[wk])});
   // reps máximos no peso do corpo usam o ranking, não troféus. Sequência de semanas:
-  let st=0,lastWk=null;Object.keys(weeks).sort().forEach(wk=>{if(weeks[wk]>=3){st=lastWk&&st&&(addDays(lastWk,7)===wk||wksPausedBetween(lastWk,wk))?st+1:1;lastWk=wk;up('streak',addDays(wk,6)>T0?T0:addDays(wk,6),st)}else if(!wkPaused(wk)){st=0;lastWk=wk}});
+  let st=0,lastWk=null;Object.keys(weeks).sort().forEach(wk=>{if(weeks[wk]>=(faseAt(wk)?S.fase.days.length:3)){st=lastWk&&st&&(addDays(lastWk,7)===wk||wksPausedBetween(lastWk,wk))?st+1:1;lastWk=wk;up('streak',addDays(wk,6)>T0?T0:addDays(wk,6),st)}else if(!wkPaused(wk)){st=0;lastWk=wk}});
   const fuiDays=[...new Set([...Object.keys(S.attendance||{}).filter(d=>S.attendance[d]==='fui'),...logs.map(l=>l.date)])].sort();fuiDays.forEach((d,i)=>up('fui',d,i+1));
-  if(S.block&&S.block.start){const end=addDays(S.block.start,S.block.weeks*7-1);const done=logs.filter(l=>l.date>=S.block.start&&l.date<=end).length;if(end<=T0&&done>=S.block.weeks*4*.75)up('blocks',end,1)}
+  if(S.block&&S.block.start){const end=addDays(S.block.start,S.block.weeks*7-1+(S.fase&&S.fase.start>=S.block.start&&S.fase.start<=addDays(S.block.start,S.block.weeks*7-1)?faseDias(S.block.start,S.fase.end):0));const done=logs.filter(l=>l.date>=S.block.start&&l.date<=end).length;if(end<=T0&&done>=S.block.weeks*4*.75)up('blocks',end,1)}
   if(logs.length){const f0=logs[0].date;[7,30,90,180,365].forEach(dd=>{const dt=addDays(f0,dd);if(dt<=T0)up('span',dt,dd)});ser.spanNow=Math.round((parseD(T0)-parseD(f0))/864e5)}
   {let cn=0,ck=0,cm=0;(S.cardio||[]).slice().sort((a,b)=>a.date<b.date?-1:1).forEach(c=>{cn++;ck+=+c.km||0;cm+=+c.min||0;up('cardioN',c.date,cn);up('cardioKm',c.date,+ck.toFixed(1));up('cardioMin',c.date,cm)})}
   // dieta
