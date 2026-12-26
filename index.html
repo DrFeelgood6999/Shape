@@ -812,6 +812,11 @@ function addRetorno(){if(S.retorno)return;const exId=n=>{const e=S.exercises.fin
   S.retorno={id:p.id,start:RETORNO.start,end:RETORNO.end,back:S.activeProgramId||null,on:false,off:false};}
 /* Fase com menos treinos (ex.: reta final do TRT4): só os dias listados contam como programados, e o bloco espera */
 function addFaseTrt(){if(S.fase)return;const p=S.programs.find(x=>x.name==='Bloco 1 — Superior/Inferior');if(!p)return;const days=p.days.filter(d=>/^(Superior|Inferior) A\b/.test(d.name)).map(d=>d.id);if(days.length===2)S.fase={prog:p.id,days,start:'2026-12-28',end:'2027-01-31',name:'reta final do TRT4'}}
+/* Meta de 200 kg no Smith (26/12/2026): Smith vira o exercício pesado do Inferior A e a meta sai do agachamento livre */
+function addMetaSmith(){const id=n=>(S.exercises.find(e=>e.name===n)||{}).id,sm=id('Agachamento no Smith'),lv=id('Agachamento livre com barra');if(!sm||!lv)return;
+  const p=S.programs.find(x=>x.name==='Bloco 1 — Superior/Inferior'),d=p&&p.days.find(x=>/^Inferior A\b/.test(x.name));if(d&&!d.items.some(i=>i.exId===sm))d.items.forEach(i=>{if(i.exId===lv){i.exId=sm;i.load=''}});
+  S.goals=S.goals||[];const g=S.goals.find(x=>x.exId===sm),l=S.goals.find(x=>x.exId===lv&&+x.target===200);if(g)g.target=Math.max(200,+g.target||0);if(l){if(g)S.goals=S.goals.filter(x=>x!==l);else l.exId=sm}
+  if(S.profile&&S.profile.objetivo)S.profile.objetivo=S.profile.objetivo.replace('agachamento 200 kg','agachamento no Smith 200 kg')}
 function faseAt(d){const F=S.fase;return F&&d&&d>=F.start&&d<=F.end?F:null}
 function faseDias(ini,d){const F=S.fase;if(!F||F.start<ini||d<F.start)return 0;const u=d<F.end?d:F.end;return Math.round((parseD(u)-parseD(F.start))/864e5)+1}
 function retornoActive(d){const R=S.retorno;d=d||today();return !!(R&&d>=R.start&&d<=R.end&&S.programs.some(p=>p.id===R.id))}
@@ -884,6 +889,7 @@ function normalize(){const d=seed();let mig=false;for(const k of Object.keys(d))
   if(!S.blockFix1){S.block.start='2026-11-16';S.blockFix1=true;mig=true}
   if(!S.blockShiftSiso){if(S.block&&S.block.start&&S.block.start<='2026-12-14')S.block.start=addDays(S.block.start,14);S.blockShiftSiso=true;mig=true}
   if(!S.faseTrt){addFaseTrt();S.faseTrt=true;mig=true}
+  if(!S.metaSmith){addMetaSmith();S.metaSmith=true;mig=true}
   if(!S.settings.measEvery){S.settings.measEvery=7;mig=true}
   if(!Array.isArray(S.presets)){S.presets=DEFAULT_PRESETS();mig=true}
   return mig}
